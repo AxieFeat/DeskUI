@@ -3,6 +3,10 @@ plugins {
     `java-gradle-plugin`
 }
 
+dependencies {
+    implementation(libs.plugin.javafx)
+}
+
 kotlin {
     jvmToolchain(
         rootProject.findProperty("javaVersion").toString().toIntOrNull()

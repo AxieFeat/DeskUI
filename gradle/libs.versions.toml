@@ -1,0 +1,7 @@
+[versions]
+
+javafx-plugin = "0.1.0"
+
+[libraries]
+
+plugin-javafx = { module = "org.openjfx.javafxplugin:org.openjfx.javafxplugin.gradle.plugin", version.ref = "javafx-plugin" }
