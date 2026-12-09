@@ -72,8 +72,59 @@
   -fx-border-radius: 16;
   -fx-border-width: 2;
 }
+.stat-card {
+  -fx-padding: 18 22;
+}
+.stat-card .metric-label {
+  -fx-font-size: 13.5px;
+}
+.stat-card .metric-value {
+  -fx-font-size: 30px;
+}
 .dashboard-table .column-header-background, .skeleton-table-heading {
   -fx-background-radius: 14 14 0 0;
+}
+.dashboard-table .table-row-cell {
+  -fx-padding: 0 3;
+  -fx-background-insets: 3 3 3 3;
+}
+.dashboard-table .table-row-cell:filled:hover,
+.dashboard-table .table-row-cell:filled:selected {
+  -fx-background-radius: 11;
+}
+.dashboard-table .table-row-cell:painted:filled {
+  -fx-background-insets: 0 3 0 3;
+  -fx-background-radius: 0;
+}
+.dashboard-table .table-row-cell:painted:paint-start:filled {
+  -fx-background-insets: 3 3 0 3;
+  -fx-background-radius: 11 11 0 0;
+}
+.dashboard-table .table-row-cell:painted:paint-end:filled {
+  -fx-background-insets: 0 3 3 3;
+  -fx-background-radius: 0 0 11 11;
+}
+.dashboard-table .table-row-cell:painted:paint-start:paint-end:filled {
+  -fx-background-insets: 3 3 3 3;
+  -fx-background-radius: 11;
+}
+.dashboard-table .scroll-bar:vertical {
+  -fx-padding: 6 3 8 2;
+}
+.dashboard-table .scroll-bar:horizontal {
+  -fx-padding: 2 8 3 6;
+}
+.column-settings-menu {
+  -fx-background-radius: 14;
+  -fx-border-radius: 14;
+  -fx-border-width: 2;
+  -fx-padding: 6;
+  -fx-spacing: 3;
+}
+.column-settings-menu .column-settings-check {
+  -fx-background-radius: 10;
+  -fx-padding: 9 16 9 11;
+  -fx-font-size: 14px;
 }
 
 /* 3D Tactile Arcade Buttons (Duolingo / Nintendo Switch raised bottom lip) */
@@ -273,6 +324,17 @@
   -fx-border-width: 1.5;
   -fx-padding: 2 11;
   -fx-font-size: 12.5px;
+}
+
+.filter-chip, .toggle-button.filter-chip {
+  -fx-font-family: "Nunito Bold";
+  -fx-font-size: 14.5px;
+  -fx-min-height: 36;
+  -fx-min-width: 56;
+  -fx-padding: 6 16;
+  -fx-background-radius: 18;
+  -fx-border-radius: 18;
+  -fx-border-width: 2;
 }
 
 .quiz-progress {

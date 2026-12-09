@@ -54,7 +54,8 @@ public final class Icons {
   public static final String MINUS = "M4 10 H16";
   public static final String CLOSE = "M5 5 L15 15 M15 5 L5 15";
   public static final String CHECK = "M4 10.5 L8.2 14.5 L16 6";
-  public static final String PLAY = "M6 4.5 L16 10 L6 15.5 Z";
+  public static final String PLAY =
+      "M5.6 5.4 Q5.6 3.7 7.1 4.55 L15.1 9.15 Q16.6 10.0 15.1 10.85 L7.1 15.45 Q5.6 16.3 5.6 14.6 Z";
   public static final String REFRESH = "M16 8 A6 6 0 1 0 15 14 M16 3 V9 H10";
   public static final String EDIT = "M13.5 3.5 L16.5 6.5 L7 16 H4 V13 Z M11.8 5.2 L14.8 8.2";
   public static final String COPY =
@@ -67,10 +68,16 @@ public final class Icons {
   public static final String SLIDERS =
       "M3 6 H17 M3 14 H17 M7 3.5 V8.5 M13 11.5 V16.5";
   public static final String GEAR =
-      "M8 2 H12 L12.6 4.4 L14.3 5.1 L16.4 3.9 L18.1 5.6 L16.9 7.7 L17.6 9.4 L20 10 "
-          + "L17.6 10.6 L16.9 12.3 L18.1 14.4 L16.4 16.1 L14.3 14.9 L12.6 15.6 L12 18 H8 "
-          + "L7.4 15.6 L5.7 14.9 L3.6 16.1 L1.9 14.4 L3.1 12.3 L2.4 10.6 L0 10 L2.4 9.4 "
-          + "L3.1 7.7 L1.9 5.6 L3.6 3.9 L5.7 5.1 L7.4 4.4 Z M10 7 A3 3 0 1 0 10 13 A3 3 0 1 0 10 7";
+      "M15.85 8.65 L17.81 8.83 A7.9 7.9 0 0 1 17.81 11.17 L15.85 11.35 "
+          + "A6.0 6.0 0 0 1 15.09 13.18 L16.35 14.70 A7.9 7.9 0 0 1 14.70 16.35 L13.18 15.09 "
+          + "A6.0 6.0 0 0 1 11.35 15.85 L11.17 17.81 A7.9 7.9 0 0 1 8.83 17.81 L8.65 15.85 "
+          + "A6.0 6.0 0 0 1 6.82 15.09 L5.30 16.35 A7.9 7.9 0 0 1 3.65 14.70 L4.91 13.18 "
+          + "A6.0 6.0 0 0 1 4.15 11.35 L2.19 11.17 A7.9 7.9 0 0 1 2.19 8.83 L4.15 8.65 "
+          + "A6.0 6.0 0 0 1 4.91 6.82 L3.65 5.30 A7.9 7.9 0 0 1 5.30 3.65 L6.82 4.91 "
+          + "A6.0 6.0 0 0 1 8.65 4.15 L8.83 2.19 A7.9 7.9 0 0 1 11.17 2.19 L11.35 4.15 "
+          + "A6.0 6.0 0 0 1 13.18 4.91 L14.70 3.65 A7.9 7.9 0 0 1 16.35 5.30 L15.09 6.82 "
+          + "A6.0 6.0 0 0 1 15.85 8.65 Z "
+          + "M10 7.45 A2.55 2.55 0 1 0 10 12.55 A2.55 2.55 0 1 0 10 7.45";
   public static final String BACKSPACE =
       "M7 4.5 H16.5 Q17.5 4.5 17.5 5.5 V14.5 Q17.5 15.5 16.5 15.5 H7 L2.5 10 Z M9.5 7.5 L14 12.5 M14 7.5 L9.5 12.5";
   public static final String SEND = "M17.5 2.5 L9 11 M17.5 2.5 L12 17.5 L9 11 L2.5 8 Z";

@@ -5,7 +5,6 @@ import desk.ui.core.Ui;
 import desk.ui.i18n.DeskI18n;
 import desk.ui.icon.Icons;
 import desk.ui.theme.DeskThemeManager;
-import desk.ui.util.RoundedCorners;
 import desk.ui.util.SearchHighlight;
 import desk.ui.util.SmoothListScroll;
 import javafx.animation.Interpolator;
@@ -24,6 +23,7 @@ import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.beans.value.WeakChangeListener;
 import javafx.collections.ListChangeListener;
+import javafx.collections.ObservableList;
 import javafx.css.PseudoClass;
 import javafx.geometry.Pos;
 import javafx.scene.Group;
@@ -36,9 +36,13 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.scene.shape.Rectangle;
 import javafx.scene.shape.SVGPath;
+import javafx.stage.Popup;
 import javafx.util.Callback;
 import javafx.util.Duration;
 
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -54,10 +58,8 @@ import java.util.function.ToDoubleFunction;
  */
 public final class DataTable {
   private static final double HEADER_HEIGHT = 44;
-  private static final double TABLE_CHROME = HEADER_HEIGHT + 7;
   private static final double VERTICAL_BAR_WIDTH = 12;
   private static final double HORIZONTAL_BAR_THICKNESS = 12;
-  private static final double HORIZONTAL_BAR_HEIGHT = 14;
   private static final PseudoClass ACTIVE = PseudoClass.getPseudoClass("active");
   private static final PseudoClass VERTICAL_SCROLLBAR =
       PseudoClass.getPseudoClass("vertical-scrollbar");
@@ -67,17 +69,24 @@ public final class DataTable {
   private static final PseudoClass PAINTED = PseudoClass.getPseudoClass("painted");
   private static final PseudoClass PAINT_START = PseudoClass.getPseudoClass("paint-start");
   private static final PseudoClass PAINT_END = PseudoClass.getPseudoClass("paint-end");
+  private static final PseudoClass BEFORE_PAINT = PseudoClass.getPseudoClass("before-paint");
   private static final String ROW_FILL = "deskui-row-fill";
   private static final String ROW_HEIGHT = "deskui-row-height";
   private static final String ROW_SIZING = "deskui-row-sizing";
   private static final String VIEWPORT_FIT = "deskui-viewport-fit";
+  private static final String ORDER_TRACKER = "deskui-order-tracker";
+
+  /**
+   * Smart human/numeric comparator handling integers, signed values, comma/dot decimals, space-
+   * grouped thousands (e.g. {@code "1 250 ₽"}), and mixed expressions (e.g. {@code "10 × 2"}).
+   */
+  public static final Comparator<String> NATURAL_COMPARATOR = DataTable::compareNatural;
 
   private DataTable() {}
 
   public static <T> TableView<T> configure(TableView<T> table, String emptyText, double rowHeight) {
     table.getStyleClass().add("dashboard-table");
     table.setMinWidth(0);
-    RoundedCorners.clipToThemeSurface(table);
     new SmoothListScroll(table);
     table.setColumnResizePolicy(new IndependentColumnResize());
     table.setFixedCellSize(rowHeight);
@@ -86,6 +95,9 @@ public final class DataTable {
             emptyText == null || emptyText.isBlank() ? DeskI18n.get("common.empty") : emptyText,
             "chart-empty"));
     VBox.setVgrow(table, Priority.ALWAYS);
+    var tracker = new UnsortedOrderTracker<>(table);
+    table.getProperties().put(ORDER_TRACKER, tracker);
+    table.setSortPolicy(tracker::applySort);
     table.getColumns().forEach(column -> prepareColumn(table, column));
     table
         .getColumns()
@@ -104,6 +116,9 @@ public final class DataTable {
                   for (var column : table.getColumns()) {
                     if (column.getGraphic() instanceof SortIndicator indicator) indicator.update();
                   }
+                  if (table.getSortOrder().isEmpty()) {
+                    tracker.restoreUnsortedIfNeeded();
+                  }
                 });
     fit(table);
     table.setSkin(new DashboardTableSkin<>(table));
@@ -112,9 +127,14 @@ public final class DataTable {
 
   private static double tableChrome(TableView<?> table) {
     double borderInsets = table.snappedTopInset() + table.snappedBottomInset();
-    double base = HEADER_HEIGHT + Math.max(8, borderInsets + 5);
+    if (borderInsets <= 0) {
+      borderInsets = DeskThemeManager.getTheme().surfaceCornerRadius() > 12 ? 4 : 2;
+    }
+    double base = HEADER_HEIGHT + borderInsets + 1;
     return base
-        + (table.getPseudoClassStates().contains(HORIZONTAL_SCROLLBAR) ? HORIZONTAL_BAR_HEIGHT : 0);
+        + (table.getPseudoClassStates().contains(HORIZONTAL_SCROLLBAR)
+            ? HORIZONTAL_BAR_THICKNESS
+            : 0);
   }
 
   public static void fillViewport(
@@ -208,6 +228,7 @@ public final class DataTable {
     column.setPrefWidth(prefWidth);
     column.setMinWidth(Math.max(prefWidth * .72, title.length() * 8.5 + 58));
     column.setReorderable(false);
+    column.setComparator(NATURAL_COMPARATOR);
     column.setCellValueFactory(e -> new ReadOnlyStringWrapper(value.apply(e.getValue())));
     column.setCellFactory(
         ignored ->
@@ -228,11 +249,16 @@ public final class DataTable {
       Function<T, String> textExtractor,
       Function<T, StatusChip.Tone> toneExtractor,
       double prefWidth) {
-    return graphicColumn(
-        title,
-        prefWidth,
-        true,
-        row -> new StatusChip(textExtractor.apply(row), toneExtractor.apply(row)));
+    TableColumn<T, T> col =
+        graphicColumn(
+            title,
+            prefWidth,
+            true,
+            row -> new StatusChip(textExtractor.apply(row), toneExtractor.apply(row)));
+    col.setComparator(
+        Comparator.comparing(
+            (T row) -> row == null ? null : textExtractor.apply(row), NATURAL_COMPARATOR));
+    return col;
   }
 
   /** Creates a row-action button column. */
@@ -302,20 +328,35 @@ public final class DataTable {
   }
 
   /** Diff-applies updated rows to minimize virtualized cell churn and updates table height. */
+  @SuppressWarnings("unchecked")
   public static <T> void updateRows(TableView<T> table, List<T> rows) {
+    var tracker = (UnsortedOrderTracker<T>) table.getProperties().get(ORDER_TRACKER);
+    if (tracker != null) {
+      tracker.setBaseline(rows);
+      if (!table.getSortOrder().isEmpty()) {
+        table.sort();
+        fit(table);
+        return;
+      }
+    }
     var items = table.getItems();
     if (!items.equals(rows)) {
-      int prefix = 0, suffix = 0;
-      while (prefix < Math.min(items.size(), rows.size())
-          && Objects.equals(items.get(prefix), rows.get(prefix))) prefix++;
-      while (suffix < Math.min(items.size(), rows.size()) - prefix
-          && Objects.equals(
-              items.get(items.size() - 1 - suffix), rows.get(rows.size() - 1 - suffix))) suffix++;
-      if (prefix == 0 && suffix == 0) {
-        items.setAll(rows);
-      } else {
-        items.remove(prefix, items.size() - suffix);
-        items.addAll(prefix, rows.subList(prefix, rows.size() - suffix));
+      if (tracker != null) tracker.beginInternalUpdate();
+      try {
+        int prefix = 0, suffix = 0;
+        while (prefix < Math.min(items.size(), rows.size())
+            && Objects.equals(items.get(prefix), rows.get(prefix))) prefix++;
+        while (suffix < Math.min(items.size(), rows.size()) - prefix
+            && Objects.equals(
+                items.get(items.size() - 1 - suffix), rows.get(rows.size() - 1 - suffix))) suffix++;
+        if (prefix == 0 && suffix == 0) {
+          items.setAll(rows);
+        } else {
+          items.remove(prefix, items.size() - suffix);
+          items.addAll(prefix, rows.subList(prefix, rows.size() - suffix));
+        }
+      } finally {
+        if (tracker != null) tracker.endInternalUpdate();
       }
     }
     fit(table);
@@ -392,8 +433,17 @@ public final class DataTable {
   }
 
   private static final class DashboardTableSkin<T> extends TableViewSkin<T> {
+    private final Rectangle headerClip = new Rectangle();
+    private final Rectangle flowClip = new Rectangle();
+    private final InvalidationListener themeListener;
+
     DashboardTableSkin(TableView<T> table) {
       super(table);
+      getTableHeaderRow().setClip(headerClip);
+      getVirtualFlow().setClip(flowClip);
+      themeListener = obs -> table.requestLayout();
+      DeskThemeManager.revisionProperty().addListener(themeListener);
+
       var flow = (DashboardFlow<T>) getVirtualFlow();
       flow.table = table;
       var verticalVisible = flow.verticalBar().visibleProperty().and(flow.suppressVertical.not());
@@ -413,6 +463,37 @@ public final class DataTable {
     }
 
     @Override
+    public void dispose() {
+      DeskThemeManager.revisionProperty().removeListener(themeListener);
+      super.dispose();
+    }
+
+    @Override
+    protected void layoutChildren(double x, double y, double w, double h) {
+      super.layoutChildren(x, y, w, h);
+      double outerR = DeskThemeManager.getTheme().surfaceCornerRadius();
+      double inset = Math.max(x, y);
+      double innerR = Math.max(0, outerR - inset);
+      double arc = innerR * 2;
+
+      var header = getTableHeaderRow();
+      headerClip.setX(0);
+      headerClip.setY(0);
+      headerClip.setWidth(Math.max(0, header.getWidth()));
+      headerClip.setHeight(Math.max(0, header.getHeight() + innerR));
+      headerClip.setArcWidth(arc);
+      headerClip.setArcHeight(arc);
+
+      var flow = getVirtualFlow();
+      flowClip.setX(0);
+      flowClip.setY(-innerR);
+      flowClip.setWidth(Math.max(0, flow.getWidth()));
+      flowClip.setHeight(Math.max(0, flow.getHeight() + innerR));
+      flowClip.setArcWidth(arc);
+      flowClip.setArcHeight(arc);
+    }
+
+    @Override
     protected VirtualFlow<TableRow<T>> createVirtualFlow() {
       return new DashboardFlow<>();
     }
@@ -427,7 +508,8 @@ public final class DataTable {
     private final TableView<?> table;
     private final Button settings;
     private final Region settingsBackdrop = new Region();
-    private final ContextMenu menu = new ContextMenu();
+    private final Popup menu = new Popup();
+    private final VBox menuBox = new VBox();
 
     DashboardHeaderRow(TableViewSkinBase<?, ?, ?, ?, ?> skin) {
       super(skin);
@@ -448,7 +530,12 @@ public final class DataTable {
       settingsBackdrop.setManaged(false);
       settingsBackdrop.setMouseTransparent(true);
       settingsBackdrop.getStyleClass().add("table-settings-backdrop");
-      menu.getStyleClass().add("column-settings-menu");
+      menu.setAutoHide(true);
+      menu.setHideOnEscape(true);
+      menu.setAutoFix(true);
+      menuBox.getStyleClass().add("column-settings-menu");
+      menuBox.setFillWidth(true);
+      menu.getContent().add(menuBox);
       getChildren().addAll(settingsBackdrop, settings);
     }
 
@@ -465,7 +552,7 @@ public final class DataTable {
     }
 
     private void openSettings() {
-      menu.getItems().clear();
+      menuBox.getChildren().clear();
       var checks = new LinkedHashMap<TableColumn<?, ?>, CheckBox>();
       Runnable update =
           () -> {
@@ -482,10 +569,9 @@ public final class DataTable {
                 column.getText().isBlank() ? DeskI18n.get("common.actions") : column.getText());
         check.getStyleClass().add("column-settings-check");
         check.setMaxWidth(Double.MAX_VALUE);
+        check.setFocusTraversable(false);
         checks.put(column, check);
-        var item = new CustomMenuItem(check, false);
-        item.getStyleClass().add("column-settings-item");
-        menu.getItems().add(item);
+        menuBox.getChildren().add(check);
         check.setOnAction(
             e -> {
               if (check.isSelected()
@@ -499,11 +585,18 @@ public final class DataTable {
       }
       update.run();
       var bounds = settings.localToScreen(settings.getBoundsInLocal());
-      if (bounds == null) return;
+      if (bounds == null || table.getScene() == null || table.getScene().getWindow() == null) {
+        return;
+      }
       DeskThemeManager.syncPopupScene(menu.getScene(), table.getScene());
-      menu.show(settings, bounds.getMinX(), bounds.getMaxY() + 4);
+      menuBox.applyCss();
+      menuBox.autosize();
+      menu.show(table.getScene().getWindow(), bounds.getMinX(), bounds.getMaxY() + 4);
       DeskThemeManager.syncPopupScene(menu.getScene(), table.getScene());
-      menu.setX(bounds.getMaxX() - menu.getWidth());
+      menuBox.applyCss();
+      menuBox.autosize();
+      double popupW = menuBox.getWidth() > 0 ? menuBox.getWidth() : menuBox.prefWidth(-1);
+      menu.setX(bounds.getMaxX() - popupW);
     }
 
     @Override
@@ -773,14 +866,205 @@ public final class DataTable {
       String color = dataRow && fill != null ? fill.apply(table.getItems().get(index)) : null;
       boolean previous =
           color != null && index > 0 && color.equals(fill.apply(table.getItems().get(index - 1)));
-      boolean next =
-          color != null
-              && index + 1 < table.getItems().size()
-              && color.equals(fill.apply(table.getItems().get(index + 1)));
+      String nextColor =
+          dataRow && fill != null && index + 1 < table.getItems().size()
+              ? fill.apply(table.getItems().get(index + 1))
+              : null;
+      boolean next = color != null && color.equals(nextColor);
       row.pseudoClassStateChanged(PAINTED, color != null);
       row.pseudoClassStateChanged(PAINT_START, color != null && !previous);
       row.pseudoClassStateChanged(PAINT_END, color != null && !next);
+      row.pseudoClassStateChanged(BEFORE_PAINT, color == null && nextColor != null);
     }
+  }
+
+  private static final class UnsortedOrderTracker<T> {
+    private final TableView<T> table;
+    private final ListChangeListener<T> listListener;
+    private List<T> baseline = new ArrayList<>();
+    private boolean internalUpdate;
+
+    UnsortedOrderTracker(TableView<T> table) {
+      this.table = table;
+      this.listListener =
+          change -> {
+            if (!internalUpdate) {
+              baseline = new ArrayList<>(table.getItems());
+            }
+          };
+      attachItems(table.getItems());
+      table
+          .itemsProperty()
+          .addListener(
+              (obs, oldItems, newItems) -> {
+                if (oldItems != null) oldItems.removeListener(listListener);
+                attachItems(newItems);
+              });
+    }
+
+    private void attachItems(ObservableList<T> items) {
+      if (items != null) {
+        baseline = new ArrayList<>(items);
+        items.addListener(listListener);
+      } else {
+        baseline = List.of();
+      }
+    }
+
+    void setBaseline(List<T> rows) {
+      this.baseline = new ArrayList<>(rows);
+    }
+
+    void beginInternalUpdate() {
+      internalUpdate = true;
+    }
+
+    void endInternalUpdate() {
+      internalUpdate = false;
+    }
+
+    boolean applySort(TableView<T> tv) {
+      var items = tv.getItems();
+      if (items == null) return true;
+      var comparator = tv.getComparator();
+      internalUpdate = true;
+      try {
+        if (comparator == null || tv.getSortOrder().isEmpty()) {
+          if (!items.equals(baseline)) {
+            items.setAll(baseline);
+          }
+        } else {
+          var sorted = new ArrayList<>(baseline);
+          sorted.sort(comparator);
+          if (!items.equals(sorted)) {
+            items.setAll(sorted);
+          }
+        }
+        return true;
+      } catch (UnsupportedOperationException ex) {
+        return false;
+      } finally {
+        internalUpdate = false;
+        tv.requestLayout();
+      }
+    }
+
+    void restoreUnsortedIfNeeded() {
+      var items = table.getItems();
+      if (items == null || !table.getSortOrder().isEmpty()) return;
+      if (!items.equals(baseline)) {
+        internalUpdate = true;
+        try {
+          items.setAll(baseline);
+        } catch (UnsupportedOperationException ignored) {
+          // Immutable list backing
+        } finally {
+          internalUpdate = false;
+          table.requestLayout();
+        }
+      }
+    }
+  }
+
+  private static int compareNatural(String left, String right) {
+    boolean leftEmpty = isPlaceholder(left);
+    boolean rightEmpty = isPlaceholder(right);
+    if (leftEmpty && rightEmpty) return 0;
+    if (leftEmpty) return 1;
+    if (rightEmpty) return -1;
+
+    String a = left.strip();
+    String b = right.strip();
+    int ia = 0;
+    int ib = 0;
+    int na = a.length();
+    int nb = b.length();
+
+    while (ia < na && ib < nb) {
+      int numEndA = scanNumberEnd(a, ia);
+      int numEndB = scanNumberEnd(b, ib);
+      if (numEndA > ia && numEndB > ib) {
+        BigDecimal va = parseNumericChunk(a, ia, numEndA);
+        BigDecimal vb = parseNumericChunk(b, ib, numEndB);
+        int cmp = va.compareTo(vb);
+        if (cmp != 0) return cmp;
+        ia = numEndA;
+        ib = numEndB;
+      } else {
+        int textEndA = scanTextEnd(a, ia);
+        int textEndB = scanTextEnd(b, ib);
+        String ta = a.substring(ia, textEndA);
+        String tb = b.substring(ib, textEndB);
+        int cmp = ta.compareToIgnoreCase(tb);
+        if (cmp != 0) return cmp;
+        ia = textEndA;
+        ib = textEndB;
+      }
+    }
+    return Integer.compare(na - ia, nb - ib);
+  }
+
+  private static boolean isPlaceholder(String value) {
+    if (value == null) return true;
+    String s = value.strip();
+    return s.isEmpty() || s.equals("—") || s.equals("–") || s.equals("-");
+  }
+
+  private static int scanNumberEnd(String s, int start) {
+    int n = s.length();
+    int i = start;
+    char first = s.charAt(i);
+    if ((first == '+' || first == '-')
+        && (i == 0 || Character.isWhitespace(s.charAt(i - 1)))
+        && i + 1 < n
+        && Character.isDigit(s.charAt(i + 1))) {
+      i++;
+    }
+    if (i >= n || !Character.isDigit(s.charAt(i))) return start;
+    int firstGroupDigits = 0;
+    while (i < n && Character.isDigit(s.charAt(i))) {
+      i++;
+      firstGroupDigits++;
+    }
+    // Optional space/NBSP-grouped thousands: "1 250" or "12 500 000"
+    if (firstGroupDigits >= 1 && firstGroupDigits <= 3) {
+      while (i + 3 < n
+          && (s.charAt(i) == ' ' || s.charAt(i) == '\u00A0')
+          && Character.isDigit(s.charAt(i + 1))
+          && Character.isDigit(s.charAt(i + 2))
+          && Character.isDigit(s.charAt(i + 3))
+          && (i + 4 == n || !Character.isDigit(s.charAt(i + 4)))) {
+        i += 4;
+      }
+    }
+    // Optional decimal fraction with '.' or ','
+    if (i + 1 < n
+        && (s.charAt(i) == '.' || s.charAt(i) == ',')
+        && Character.isDigit(s.charAt(i + 1))) {
+      i++;
+      while (i < n && Character.isDigit(s.charAt(i))) {
+        i++;
+      }
+    }
+    return i;
+  }
+
+  private static int scanTextEnd(String s, int start) {
+    int i = start + 1;
+    while (i < s.length() && scanNumberEnd(s, i) == i) {
+      i++;
+    }
+    return i;
+  }
+
+  private static BigDecimal parseNumericChunk(String s, int start, int end) {
+    var sb = new StringBuilder(end - start);
+    for (int i = start; i < end; i++) {
+      char c = s.charAt(i);
+      if (c == ' ' || c == '\u00A0') continue;
+      sb.append(c == ',' ? '.' : c);
+    }
+    return new BigDecimal(sb.toString());
   }
 
   private static final class SortIndicator extends Group {

@@ -416,30 +416,41 @@
 .status-chip.chip-warning { -fx-background-color: -desk-warning-wash; -fx-border-color: -desk-warning-border; -fx-text-fill: -desk-warning-ink; }
 .status-chip.chip-danger  { -fx-background-color: -desk-danger-wash;  -fx-border-color: -desk-danger-border;  -fx-text-fill: -desk-danger-ink; }
 
-.filter-chip {
+.filter-chip, .toggle-button.filter-chip {
   -fx-background-color: -desk-surface;
+  -fx-background-insets: 0;
   -fx-border-color: -desk-rule;
+  -fx-border-width: 1.5;
   -fx-background-radius: 16;
   -fx-border-radius: 16;
-  -fx-padding: 5 12;
-  -fx-min-height: 30;
-  -fx-font-size: 12.5px;
-  -fx-text-fill: -desk-ink;
+  -fx-padding: 5 14;
+  -fx-min-height: 32;
+  -fx-font-size: 13px;
+  -fx-font-weight: 600;
+  -fx-text-fill: -desk-quiet;
+  -fx-alignment: center;
   -fx-cursor: hand;
+  -fx-effect: null;
 }
-.filter-chip:hover {
+.filter-chip:hover, .toggle-button.filter-chip:hover {
   -fx-background-color: -desk-control-hover;
   -fx-border-color: -desk-rule-hover;
+  -fx-text-fill: -desk-ink;
 }
-.filter-chip:selected {
-  -fx-background-color: -desk-accent-wash;
+.filter-chip:focused, .toggle-button.filter-chip:focused {
+  -fx-background-insets: 0;
+  -fx-effect: null;
+}
+.filter-chip:selected, .toggle-button.filter-chip:selected {
+  -fx-background-color: -desk-accent;
+  -fx-background-insets: 0;
   -fx-border-color: -desk-accent;
-  -fx-text-fill: -desk-accent-ink;
-  -fx-font-weight: 600;
+  -fx-text-fill: -desk-on-accent;
 }
-.filter-chip:selected .glyph {
-  -fx-stroke: -desk-accent-ink;
-  -fx-stroke-width: 1.8;
+.filter-chip:selected:hover, .toggle-button.filter-chip:selected:hover {
+  -fx-background-color: -desk-accent-hover;
+  -fx-border-color: -desk-accent-hover;
+  -fx-text-fill: -desk-on-accent;
 }
 
 /* Avatar & Badge */
@@ -1436,12 +1447,12 @@
 
 .result-table, .table-view {
   -fx-background-color: -desk-surface;
-  -fx-background-insets: 1;
+  -fx-background-insets: 0;
   -fx-background-radius: 9;
   -fx-border-color: -desk-rule;
   -fx-border-radius: 9;
   -fx-border-width: 1;
-  -fx-padding: 1;
+  -fx-padding: 0;
 }
 .list-view { -fx-background-color: -desk-surface; -fx-background-insets: 0; -fx-padding: 0; }
 .list-view:focused, .table-view:focused { -fx-border-color: -desk-rule; }
@@ -1487,7 +1498,7 @@
   -fx-background-color: transparent; -fx-border-color: transparent; -fx-padding: 5;
   -fx-background-radius: 6; -fx-border-radius: 6; -fx-min-height: 28; -fx-min-width: 28;
 }
-.table-settings-button .glyph { -fx-stroke: -desk-glyph; -fx-stroke-width: 1.15; -fx-scale-x: 0.8; -fx-scale-y: 0.8; }
+.table-settings-button .glyph { -fx-stroke: -desk-glyph; -fx-stroke-width: 1.3; -fx-scale-x: 0.9; -fx-scale-y: 0.9; }
 .table-settings-button:hover { -fx-background-color: -desk-wash-active; -fx-border-color: transparent; }
 .table-settings-button:focused { -fx-border-color: transparent; -fx-effect: null; }
 
@@ -1496,18 +1507,25 @@
   -fx-background-radius: 8;
   -fx-border-color: -desk-rule;
   -fx-border-radius: 8;
+  -fx-border-width: 1;
   -fx-padding: 5;
+  -fx-spacing: 2;
   -fx-effect: dropshadow(gaussian, -desk-shadow-medium, 12, 0, 0, 3);
 }
-.column-settings-menu .column-settings-item {
-  -fx-padding: 0; -fx-background-radius: 6; -fx-background-insets: 0; -fx-background-color: transparent;
-}
-.column-settings-menu .column-settings-item:focused,
-.column-settings-menu .column-settings-item:hover {
-  -fx-background-color: -desk-wash;
-}
 .column-settings-menu .column-settings-check {
-  -fx-text-fill: -desk-ink; -fx-font-size: 13px; -fx-padding: 8 12 8 9; -fx-graphic-text-gap: 9;
+  -fx-background-color: transparent;
+  -fx-background-radius: 6;
+  -fx-background-insets: 0;
+  -fx-text-fill: -desk-ink;
+  -fx-font-size: 13px;
+  -fx-padding: 8 14 8 10;
+  -fx-graphic-text-gap: 9;
+  -fx-alignment: center-left;
+  -fx-cursor: hand;
+}
+.column-settings-menu .column-settings-check:hover,
+.column-settings-menu .column-settings-check:focused {
+  -fx-background-color: -desk-wash;
 }
 .column-settings-menu .column-settings-check .box,
 .column-settings-menu .column-settings-check:selected .box,
@@ -1538,25 +1556,27 @@
   -fx-border-color: transparent transparent -desk-rule-subtle transparent;
   -fx-border-width: 0 0 1 0;
 }
-.dashboard-table .table-row-cell { -fx-background-insets: 2 2 2 2; }
-.dashboard-table:vertical-scrollbar .table-row-cell { -fx-background-insets: 2 8 2 2; }
-.dashboard-table .table-row-cell:filled:hover, .dashboard-table .table-row-cell:filled:selected { -fx-background-radius: 5; }
+.dashboard-table .table-row-cell { -fx-padding: 0 2; -fx-background-insets: 2 2 2 2; }
+.dashboard-table .table-row-cell:filled:hover, .dashboard-table .table-row-cell:filled:selected { -fx-background-radius: 6; }
 .dashboard-table .table-row-cell:filled:selected { -fx-background-color: -desk-wash-active; }
 .dashboard-table .table-row-cell.row-danger { -fx-background-color: -desk-danger-wash; }
 .dashboard-table .table-row-cell.row-danger:filled:hover,
-.dashboard-table .table-row-cell.row-danger:filled:selected { -fx-background-color: -desk-danger-wash; }
+.dashboard-table .table-row-cell.row-danger:filled:selected { -fx-background-color: -desk-danger-wash-hover; }
+.dashboard-table .table-row-cell.row-danger .table-cell {
+  -fx-border-color: transparent transparent -desk-danger-border transparent;
+}
 .dashboard-table .table-row-cell.row-muted { -fx-background-color: -desk-surface-subtle; }
+.dashboard-table .table-row-cell.row-muted:filled:hover,
+.dashboard-table .table-row-cell.row-muted:filled:selected { -fx-background-color: -desk-wash-hover; }
 .dashboard-table .table-row-cell:painted:filled { -fx-background-insets: 0 2 0 2; -fx-background-radius: 0; }
-.dashboard-table .table-row-cell:painted:paint-start:filled { -fx-background-insets: 2 2 0 2; -fx-background-radius: 5 5 0 0; }
-.dashboard-table .table-row-cell:painted:paint-end:filled { -fx-background-insets: 0 2 2 2; -fx-background-radius: 0 0 5 5; }
-.dashboard-table .table-row-cell:painted:paint-start:paint-end:filled { -fx-background-insets: 2 2 2 2; -fx-background-radius: 5; }
-.dashboard-table:vertical-scrollbar .table-row-cell:painted:filled { -fx-background-insets: 0 8 0 2; }
-.dashboard-table:vertical-scrollbar .table-row-cell:painted:paint-start:filled { -fx-background-insets: 2 8 0 2; }
-.dashboard-table:vertical-scrollbar .table-row-cell:painted:paint-end:filled { -fx-background-insets: 0 8 2 2; }
-.dashboard-table:vertical-scrollbar .table-row-cell:painted:paint-start:paint-end:filled { -fx-background-insets: 2 8 2 2; }
+.dashboard-table .table-row-cell:painted:paint-start:filled { -fx-background-insets: 2 2 0 2; -fx-background-radius: 6 6 0 0; }
+.dashboard-table .table-row-cell:painted:paint-end:filled { -fx-background-insets: 0 2 2 2; -fx-background-radius: 0 0 6 6; }
+.dashboard-table .table-row-cell:painted:paint-start:paint-end:filled { -fx-background-insets: 2 2 2 2; -fx-background-radius: 6; }
 .dashboard-table .table-row-cell:empty { -fx-background-color: -desk-surface; }
 .dashboard-table .table-row-cell:empty .table-cell,
-.dashboard-table .table-row-cell:last-data-row .table-cell { -fx-border-color: transparent; }
+.dashboard-table .table-row-cell:last-data-row .table-cell,
+.dashboard-table .table-row-cell:before-paint .table-cell,
+.dashboard-table .table-row-cell:painted:paint-end .table-cell { -fx-border-color: transparent; }
 
 .dashboard-table .row-action-button {
   -fx-background-color: -desk-surface;
@@ -1582,8 +1602,8 @@
 .scroll-bar .thumb:hover { -fx-background-color: -desk-scrollbar-thumb-hover; }
 .scroll-bar .increment-button, .scroll-bar .decrement-button { -fx-padding: 0; -fx-background-color: transparent; }
 .scroll-bar .increment-arrow, .scroll-bar .decrement-arrow { -fx-padding: 0; }
-.dashboard-table .scroll-bar:vertical { -fx-pref-width: 12; -fx-min-width: 12; -fx-max-width: 12; -fx-padding: 0 1; }
-.dashboard-table .scroll-bar:horizontal { -fx-pref-height: 12; -fx-min-height: 12; -fx-max-height: 12; -fx-padding: 1 0; }
+.dashboard-table .scroll-bar:vertical { -fx-pref-width: 12; -fx-min-width: 12; -fx-max-width: 12; -fx-padding: 4 2 5 2; }
+.dashboard-table .scroll-bar:horizontal { -fx-pref-height: 12; -fx-min-height: 12; -fx-max-height: 12; -fx-padding: 2 5 2 4; }
 
 /* Pagination */
 .table-count { -fx-padding: 0 0 0 6; -fx-text-fill: -desk-quiet; -fx-font-size: 12.5px; }

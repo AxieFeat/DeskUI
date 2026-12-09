@@ -1,11 +1,11 @@
 package desk.ui.control;
 
-import desk.ui.icon.Icons;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableSet;
 import javafx.collections.SetChangeListener;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.Region;
 
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -15,8 +15,8 @@ import java.util.Set;
 import java.util.function.Consumer;
 
 /**
- * Flow container of pill-shaped filter chips supporting either single-choice or multi-choice
- * filtering with automatic checkmark indicator.
+ * Flow container of pill-shaped filter chips supporting single-choice or multi-choice filtering
+ * with zero layout shift (constant dimensions, pure color state transition).
  */
 public final class ChipGroup<T> extends FlowPane {
   private final boolean multiSelect;
@@ -31,22 +31,22 @@ public final class ChipGroup<T> extends FlowPane {
     this.multiSelect = multiSelect;
     getStyleClass().add("chip-group");
     selectedValues.addListener(
-        (SetChangeListener<T>) change -> {
-          if (!updating) {
-            onSelectionChange.accept(Set.copyOf(selectedValues));
-          }
-        });
+        (SetChangeListener<T>)
+            change -> {
+              if (!updating) {
+                onSelectionChange.accept(Set.copyOf(selectedValues));
+              }
+            });
   }
 
   public ChipGroup<T> addChip(T value, String label, boolean initiallySelected) {
     var chip = new ToggleButton(label);
     chip.getStyleClass().remove("toggle-button");
     chip.getStyleClass().add("filter-chip");
-    chip.setGraphicTextGap(6);
+    chip.setMinWidth(Region.USE_PREF_SIZE);
     chip.selectedProperty()
         .addListener(
             (o, prev, selected) -> {
-              chip.setGraphic(selected ? Icons.of(Icons.CHECK, 0.78) : null);
               if (updating) return;
               updating = true;
               try {
@@ -60,8 +60,9 @@ public final class ChipGroup<T> extends FlowPane {
                   }
                   selectedValues.add(value);
                 } else {
-                  if (!multiSelect && selectedValues.size() == 1 && selectedValues.contains(value)) {
-                    // Keep at least one active in single-select mode
+                  if (!multiSelect
+                      && selectedValues.size() == 1
+                      && selectedValues.contains(value)) {
                     chip.setSelected(true);
                   } else {
                     selectedValues.remove(value);

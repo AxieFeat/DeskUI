@@ -212,8 +212,37 @@ public final class SegmentedControl<T> extends StackPane {
   }
 
   private void applyIndicatorBounds() {
-    if (indicatorW.get() > 0 && indicatorH > 0) {
-      indicator.resizeRelocate(indicatorX.get(), indicatorY, indicatorW.get(), indicatorH);
+    double targetW = indicatorW.get();
+    if (targetW <= 0 || indicatorH <= 0) return;
+
+    double minX = optionsRow.getLayoutX() > 0 ? optionsRow.getLayoutX() : snappedLeftInset();
+    double maxX =
+        optionsRow.getWidth() > 0
+            ? optionsRow.getLayoutX() + optionsRow.getWidth()
+            : Math.max(minX, getWidth() - snappedRightInset());
+    if (maxX <= minX) {
+      indicator.resizeRelocate(indicatorX.get(), indicatorY, targetW, indicatorH);
+      return;
     }
+
+    double rawLeft = indicatorX.get();
+    double rawRight = rawLeft + targetW;
+    double minSquashedW = Math.min(maxX - minX, Math.max(16, targetW * 0.62));
+
+    double clampedLeft = Math.clamp(rawLeft, minX, maxX);
+    double clampedRight = Math.clamp(rawRight, minX, maxX);
+    if (clampedRight - clampedLeft < minSquashedW) {
+      if (rawLeft < minX) {
+        clampedLeft = minX;
+        clampedRight = minX + minSquashedW;
+      } else if (rawRight > maxX) {
+        clampedRight = maxX;
+        clampedLeft = maxX - minSquashedW;
+      } else {
+        clampedRight = Math.min(maxX, clampedLeft + minSquashedW);
+      }
+    }
+
+    indicator.resizeRelocate(clampedLeft, indicatorY, clampedRight - clampedLeft, indicatorH);
   }
 }

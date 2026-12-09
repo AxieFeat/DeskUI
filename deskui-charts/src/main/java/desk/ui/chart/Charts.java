@@ -97,8 +97,10 @@ public final class Charts {
   }
 
   public static VBox statCard(String title, String value, String tooltipHint) {
-    var tile = Ui.card(Ui.label(title, "metric-label"), Ui.label(value, "metric-value"));
+    var tile =
+        Ui.card(Ui.label(title, "metric-label"), Ui.vSpacer(), Ui.label(value, "metric-value"));
     tile.getStyleClass().add("stat-card");
+    tile.setMaxHeight(Double.MAX_VALUE);
     if (tooltipHint != null && !tooltipHint.isBlank()) CursorHint.install(tile, tooltipHint);
     return tile;
   }
@@ -113,8 +115,9 @@ public final class Charts {
     var spark = new Sparkline(sparkPoints, 96, 30);
     var body = new HBox(10, Ui.label(value, "metric-value"), Ui.spacer(), spark);
     body.setAlignment(Pos.CENTER_LEFT);
-    var tile = Ui.card(header, body);
+    var tile = Ui.card(header, Ui.vSpacer(), body);
     tile.getStyleClass().add("stat-card");
+    tile.setMaxHeight(Double.MAX_VALUE);
     return tile;
   }
 

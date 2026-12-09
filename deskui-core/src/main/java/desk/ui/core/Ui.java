@@ -214,7 +214,8 @@ public final class Ui {
       row.setAlignment(Pos.CENTER_LEFT);
       headerRow = row;
     }
-    var box = new VBox(6, headerRow);
+    boolean hasActions = trailingActions != null && trailingActions.length > 0;
+    var box = new VBox(hasActions ? 15 : 8, headerRow);
     if (description != null && !description.isBlank()) {
       var desc = label(description, "page-description");
       desc.setWrapText(true);

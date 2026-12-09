@@ -3,10 +3,17 @@ package desk.ui.control.input;
 import desk.ui.util.FxAnimations;
 import javafx.css.PseudoClass;
 import javafx.geometry.Pos;
+import javafx.scene.Group;
+import javafx.scene.Node;
+import javafx.scene.control.Skin;
 import javafx.scene.control.TextField;
 import javafx.scene.control.TextFormatter;
+import javafx.scene.control.skin.TextFieldSkin;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Pane;
 import javafx.scene.layout.Priority;
+import javafx.scene.shape.Path;
+import javafx.scene.text.Text;
 
 import java.util.regex.Pattern;
 
@@ -20,7 +27,13 @@ public final class AnswerInputField extends HBox {
   private static final PseudoClass CORRECT = PseudoClass.getPseudoClass("correct");
   private static final PseudoClass WRONG = PseudoClass.getPseudoClass("wrong");
 
-  private final TextField input = new TextField();
+  private final TextField input =
+      new TextField() {
+        @Override
+        protected Skin<?> createDefaultSkin() {
+          return new CenteredPromptTextFieldSkin(this);
+        }
+      };
   private final int maxLength;
   private Runnable onSubmit = () -> {};
 
@@ -113,5 +126,101 @@ public final class AnswerInputField extends HBox {
   public void focusInput() {
     input.requestFocus();
     input.positionCaret(input.getText().length());
+  }
+
+  /**
+   * Fixes OpenJFX {@link TextFieldSkin}'s centered-prompt caret bug where {@code promptNode} is
+   * centered on empty text without updating {@code textTranslateX}, leaving {@code caretPath} at X=0
+   * initially or stranded in the middle of the prompt text after deleting characters.
+   */
+  private static final class CenteredPromptTextFieldSkin extends TextFieldSkin {
+    CenteredPromptTextFieldSkin(TextField control) {
+      super(control);
+      control
+          .textProperty()
+          .addListener(
+              (obs, oldText, newText) -> {
+                control.requestLayout();
+                syncCaretWithPrompt();
+              });
+      control
+          .promptTextProperty()
+          .addListener(
+              (obs, oldPrompt, newPrompt) -> {
+                control.requestLayout();
+                syncCaretWithPrompt();
+              });
+      control
+          .focusedProperty()
+          .addListener(
+              (obs, oldFocused, newFocused) -> {
+                control.requestLayout();
+                syncCaretWithPrompt();
+              });
+    }
+
+    @Override
+    protected void layoutChildren(double x, double y, double w, double h) {
+      super.layoutChildren(x, y, w, h);
+      syncCaretWithPrompt();
+    }
+
+    private void syncCaretWithPrompt() {
+      TextField field = getSkinnable();
+      if (field == null) return;
+
+      Pane textGroup = null;
+      for (Node child : getChildren()) {
+        if (child instanceof Pane pane) {
+          textGroup = pane;
+          break;
+        }
+      }
+      if (textGroup == null) return;
+
+      Path caret = null;
+      for (Node child : textGroup.getChildren()) {
+        if (child instanceof Group group) {
+          for (Node gc : group.getChildren()) {
+            if (gc instanceof Path p) {
+              caret = p;
+              break;
+            }
+          }
+        } else if (child instanceof Path p && p.getStroke() != null) {
+          caret = p;
+        }
+      }
+      if (caret == null) return;
+
+      String currentText = field.getText();
+      if ((currentText != null && !currentText.isEmpty())
+          || field.getAlignment().getHpos() != javafx.geometry.HPos.CENTER) {
+        caret.setTranslateX(0.0);
+        return;
+      }
+
+      String promptString = field.getPromptText();
+      Text promptNode = null;
+      if (promptString != null && !promptString.isEmpty()) {
+        for (Node child : textGroup.getChildren()) {
+          if (child instanceof Text text
+              && text.isVisible()
+              && promptString.equals(text.getText())) {
+            promptNode = text;
+            break;
+          }
+        }
+      }
+
+      double caretOriginX = caret.getLayoutX() + caret.getLayoutBounds().getMinX();
+      if (promptNode != null) {
+        double targetX = Math.max(1.0, promptNode.getLayoutX() - 2.0);
+        caret.setTranslateX(targetX - caretOriginX);
+      } else if (textGroup.getWidth() > 0) {
+        double targetX = Math.max(1.0, textGroup.getWidth() / 2.0);
+        caret.setTranslateX(targetX - caretOriginX);
+      }
+    }
   }
 }
