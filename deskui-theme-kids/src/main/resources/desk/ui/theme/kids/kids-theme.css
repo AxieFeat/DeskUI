@@ -1,0 +1,296 @@
+/* ==========================================================================
+ * Kids Arcade Structural Overrides (10-year-old friendly tactile game UI)
+ * ========================================================================== */
+
+.root {
+  -fx-font-family: "Nunito";
+  -fx-font-size: 15px;
+}
+
+/* Rounded friendly headings & expressions */
+.brand {
+  -fx-font-family: "Nunito ExtraBold";
+  -fx-font-size: 16.5px;
+}
+.hero-title {
+  -fx-font-family: "Nunito ExtraBold";
+  -fx-font-size: 32px;
+}
+.page-title {
+  -fx-font-family: "Nunito ExtraBold";
+  -fx-font-size: 25px;
+}
+.section-title {
+  -fx-font-family: "Nunito Bold";
+  -fx-font-size: 17.5px;
+}
+.metric-value, .ring-value, .hero-metric-value {
+  -fx-font-family: "Nunito ExtraBold";
+}
+.math-expression {
+  -fx-font-family: "Nunito Black";
+  -fx-font-size: 52px;
+}
+.page-heading {
+  -fx-border-color: transparent;
+  -fx-padding: 0 0 14;
+}
+
+/* Open playful navigation pills without corporate hairlines */
+.button.nav-link {
+  -fx-background-radius: 13;
+  -fx-border-radius: 13;
+  -fx-min-height: 40;
+  -fx-pref-height: 40;
+  -fx-max-height: 40;
+  -fx-padding: 8 11;
+}
+.button.nav-link:current {
+  -fx-background-color: -desk-accent-wash;
+  -fx-border-color: -desk-accent-border;
+  -fx-border-width: 1.5;
+}
+.button.nav-link:current .nav-caption {
+  -fx-text-fill: -desk-accent-ink;
+  -fx-font-weight: 700;
+}
+.button.nav-link:current .glyph {
+  -fx-stroke: -desk-accent;
+  -fx-stroke-width: 1.85;
+}
+
+/* Chunky rounded cards with soft border */
+.card {
+  -fx-background-radius: 18;
+  -fx-border-radius: 18;
+  -fx-border-width: 2;
+  -fx-padding: 18 20;
+  -fx-effect: dropshadow(gaussian, -desk-shadow-soft, 12, 0, 0, 3);
+}
+.details-card, .skeleton-table, .result-table, .table-view {
+  -fx-background-radius: 16;
+  -fx-border-radius: 16;
+  -fx-border-width: 2;
+}
+.dashboard-table .column-header-background, .skeleton-table-heading {
+  -fx-background-radius: 14 14 0 0;
+}
+
+/* 3D Tactile Arcade Buttons (Duolingo / Nintendo Switch raised bottom lip) */
+.button, .menu-button {
+  -fx-background-color: -kids-btn-lip, -desk-rule, -desk-surface;
+  -fx-background-insets: 0, 0 0 3 0, 1.5 1.5 4.5 1.5;
+  -fx-background-radius: 14, 14, 12.5;
+  -fx-border-color: transparent;
+  -fx-border-width: 0;
+  -fx-padding: 9 16 11 16;
+  -fx-min-height: 42;
+  -fx-font-weight: 700;
+}
+.button:hover, .menu-button:hover {
+  -fx-background-color: -kids-btn-lip, -desk-rule-hover, -desk-control-hover;
+}
+.button:pressed, .menu-button:pressed {
+  -fx-translate-y: 1.5;
+  -fx-background-insets: 1.5 0 0 0, 1.5 0 1 0, 3 1.5 2.5 1.5;
+}
+
+.button.primary, .button.search-submit, .dialog-actions .button:default {
+  -fx-background-color: -kids-accent-lip, linear-gradient(to bottom, -desk-accent-top, -desk-accent);
+  -fx-background-insets: 0, 0 0 3.5 0;
+  -fx-background-radius: 14, 14;
+  -fx-border-color: transparent;
+  -fx-text-fill: #ffffff;
+  -fx-font-weight: 800;
+}
+.button.primary:hover, .dialog-actions .button:default:hover {
+  -fx-background-color: -kids-accent-lip, -desk-accent-hover;
+}
+.button.primary:pressed, .dialog-actions .button:default:pressed {
+  -fx-background-color: -kids-accent-lip, -desk-accent-pressed;
+  -fx-background-insets: 2 0 0 0, 2 0 1.5 0;
+}
+
+.button.success {
+  -fx-background-color: -kids-success-lip, -desk-success;
+  -fx-background-insets: 0, 0 0 3.5 0;
+  -fx-background-radius: 14, 14;
+  -fx-border-color: transparent;
+  -fx-font-weight: 800;
+}
+.button.danger, .dialog-actions .button.danger:default {
+  -fx-background-color: -kids-danger-lip, -desk-danger;
+  -fx-background-insets: 0, 0 0 3.5 0;
+  -fx-background-radius: 14, 14;
+  -fx-border-color: transparent;
+  -fx-font-weight: 800;
+}
+
+/* Keep flat utility buttons flat without 3D lip */
+.button.icon-button,
+.button.nav-link,
+.button.text-button,
+.button.back-link,
+.button.breadcrumb-link,
+.button.tab-strip-item,
+.button.segmented-option,
+.button.accordion-header,
+.button.clear-search,
+.button.spinner-step-btn,
+.button.tag-pill-remove,
+.button.rating-star-btn,
+.button.page-control,
+.button.table-settings-button,
+.button.dialog-cancel,
+.button.command-item,
+.date-popover .calendar-day,
+.date-popover .range-option,
+.date-popover .calendar-nav {
+  -fx-translate-y: 0;
+  -fx-background-insets: 0;
+}
+.button.icon-button {
+  -fx-background-color: transparent;
+  -fx-background-radius: 11;
+  -fx-min-width: 36;
+  -fx-min-height: 36;
+  -fx-padding: 7;
+}
+.button.icon-button:hover { -fx-background-color: -desk-wash; }
+.button.text-button { -fx-background-color: transparent; }
+.button.segmented-option { -fx-background-color: transparent; -fx-min-height: 36; }
+.button.tab-strip-item { -fx-background-color: transparent; }
+.button.accordion-header { -fx-background-color: transparent; }
+.button.dialog-cancel { -fx-background-color: transparent; }
+.button.command-item { -fx-background-color: transparent; -fx-background-radius: 11; }
+.button.command-item:hover, .button.command-item:active { -fx-background-color: -desk-wash; }
+.button.page-control { -fx-background-color: transparent; -fx-min-height: 32; }
+.button.page-control:hover { -fx-background-color: -desk-wash; }
+.button.spinner-step-btn { -fx-background-color: transparent; -fx-min-height: 30; }
+.button.spinner-step-btn:hover { -fx-background-color: -desk-wash; }
+.button.rating-star-btn { -fx-background-color: transparent; -fx-min-height: 34; -fx-min-width: 34; }
+.button.clear-search { -fx-background-color: transparent; }
+
+/* Tactile SelectableTile choices (perfect for 10yo quiz & difficulty tiles!) */
+.button.selectable-tile {
+  -fx-background-color: -kids-btn-lip, -desk-surface;
+  -fx-background-insets: 0, 2 2 5 2;
+  -fx-background-radius: 17, 15;
+  -fx-padding: 15 18 17 18;
+  -fx-min-height: 62;
+}
+.button.selectable-tile:hover {
+  -fx-background-color: -desk-rule-hover, -desk-control-hover;
+  -fx-background-insets: 0, 2 2 5 2;
+}
+.button.selectable-tile:selected,
+.button.selectable-tile:selected:hover {
+  -fx-background-color: -desk-accent, -desk-accent-wash;
+  -fx-background-insets: 0, 2.5 2.5 5.5 2.5;
+  -fx-background-radius: 17, 14.5;
+}
+.button.selectable-tile:correct,
+.button.selectable-tile:correct:hover {
+  -fx-background-color: -desk-success, -desk-success-wash;
+  -fx-background-insets: 0, 2.5 2.5 5.5 2.5;
+  -fx-background-radius: 17, 14.5;
+}
+.button.selectable-tile:wrong,
+.button.selectable-tile:wrong:hover {
+  -fx-background-color: -desk-danger, -desk-danger-wash;
+  -fx-background-insets: 0, 2.5 2.5 5.5 2.5;
+  -fx-background-radius: 17, 14.5;
+}
+.button.selectable-tile.choice-tile .selectable-tile-title {
+  -fx-font-family: "Nunito ExtraBold";
+  -fx-font-size: 22px;
+}
+
+/* Chunky SegmentedControl, Inputs, Chips & Progress */
+.segmented-control {
+  -fx-background-radius: 14;
+  -fx-border-radius: 14;
+  -fx-border-width: 1.5;
+  -fx-padding: 4;
+}
+.segmented-indicator {
+  -fx-background-radius: 11;
+  -fx-border-radius: 11;
+}
+
+.text-field, .combo-box-base, .input-group, .tag-input-box, .search-field {
+  -fx-background-radius: 13;
+  -fx-border-radius: 13;
+  -fx-border-width: 2;
+  -fx-min-height: 42;
+}
+.combo-box-base {
+  -fx-background-color: -desk-surface-input;
+  -fx-background-insets: 0;
+}
+
+.answer-field {
+  -fx-background-radius: 22, 21, 16, 15;
+  -fx-min-height: 68;
+}
+.answer-field .text-field,
+.answer-field .text-field:focused {
+  -fx-font-family: "Nunito ExtraBold";
+  -fx-font-size: 28px;
+}
+
+.button.keypad-key {
+  -fx-min-height: 54;
+  -fx-font-family: "Nunito ExtraBold";
+  -fx-font-size: 21px;
+}
+
+.status-chip {
+  -fx-min-height: 27;
+  -fx-pref-height: 27;
+  -fx-max-height: 27;
+  -fx-background-radius: 14;
+  -fx-border-radius: 14;
+  -fx-border-width: 1.5;
+  -fx-padding: 2 11;
+  -fx-font-size: 12.5px;
+}
+
+.quiz-progress {
+  -fx-background-radius: 16;
+  -fx-border-radius: 16;
+  -fx-border-width: 2;
+  -fx-padding: 15 18;
+}
+.quiz-progress-track, .quiz-progress-step {
+  -fx-min-height: 13;
+  -fx-pref-height: 13;
+  -fx-max-height: 13;
+  -fx-background-radius: 7;
+  -fx-border-radius: 7;
+}
+
+.feedback-banner, .callout, .notice {
+  -fx-background-radius: 15;
+  -fx-border-radius: 15;
+  -fx-border-width: 2;
+}
+
+.heatmap-cell {
+  -fx-background-radius: 10;
+  -fx-border-radius: 10;
+  -fx-border-width: 1.5;
+  -fx-min-height: 36;
+}
+.heatmap-cell-label {
+  -fx-font-family: "Nunito Bold";
+  -fx-font-size: 13px;
+}
+
+.dialog-pane, .date-popover, .popover-shell, .command-palette-card {
+  -fx-background-radius: 22, 21;
+  -fx-padding: 7;
+}
+.dialog-pane > .dialog-body, .popover-body, .calendar-card, .command-palette-inner {
+  -fx-background-radius: 16, 15;
+}

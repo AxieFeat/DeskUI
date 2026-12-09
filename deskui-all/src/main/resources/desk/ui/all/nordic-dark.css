@@ -1,0 +1,11 @@
+.root {
+  -desk-accent-top: #2dd4bf;
+  -desk-accent: #14b8a6;
+  -desk-accent-border-solid: #2dd4bf;
+  -desk-accent-hover: #2dd4bf;
+  -desk-accent-pressed: #0d9488;
+  -desk-accent-wash: rgba(45, 212, 191, 0.16);
+  -desk-accent-border: rgba(45, 212, 191, 0.44);
+  -desk-accent-ink: #5eead4;
+  -desk-brand-fill: #2dd4bf;
+}

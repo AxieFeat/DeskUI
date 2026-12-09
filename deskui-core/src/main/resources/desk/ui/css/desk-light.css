@@ -1,0 +1,108 @@
+/* DeskUI Studio Light Palette Tokens */
+.root {
+  /* Surfaces & backgrounds */
+  -desk-workspace: #f8f8f8;
+  -desk-surface: #ffffff;
+  -desk-surface-elevated: #ffffff;
+  -desk-surface-subtle: #fafafa;
+  -desk-surface-input: #ffffff;
+  -desk-table-header: #f8f8f8;
+  -desk-table-header-fade: rgba(248, 248, 248, 0.0);
+
+  /* Typography & icons */
+  -desk-ink: #171717;
+  -desk-ink-secondary: #303843;
+  -desk-quiet: #626770;
+  -desk-muted: #8c929c;
+  -desk-glyph: #707781;
+  -desk-glyph-active: #2e333b;
+  -desk-brand-fill: #f48120;
+
+  /* Borders, hairlines & layered double-frames */
+  -desk-rule: #dedede;
+  -desk-rule-subtle: #ebebeb;
+  -desk-rule-hover: #c2c6ce;
+  -desk-frame-outer: #e5e5e5;
+  -desk-frame-shell: #f8f8f8;
+  -desk-frame-inner: #d9d9d9;
+
+  /* Interactive washes */
+  -desk-wash: #f1f2f4;
+  -desk-wash-hover: #eeeeee;
+  -desk-wash-active: #e5e7eb;
+  -desk-control-hover: #f4f5f7;
+  -desk-control-pressed: #e8eaee;
+  -desk-seg-bg: #f0f1f3;
+  -desk-seg-border: #e2e4e8;
+  -desk-seg-hover: rgba(255, 255, 255, 0.55);
+  -desk-switch-off: #e3e5e8;
+  -desk-switch-off-border: #d2d5da;
+  -desk-scrollbar-thumb: #babdc2;
+  -desk-scrollbar-thumb-hover: #9498a0;
+
+  /* Primary accent */
+  -desk-accent-top: #318afa;
+  -desk-accent: #0069e9;
+  -desk-accent-border-solid: #0060d6;
+  -desk-accent-hover: #005fd6;
+  -desk-accent-pressed: #0051b8;
+  -desk-accent-wash: #edf5ff;
+  -desk-accent-border: #c0d8f6;
+  -desk-accent-ink: #0f5ec2;
+  -desk-on-accent: #ffffff;
+  -desk-focus-ring: #6b7280;
+
+  /* Semantic tones */
+  -desk-success: #15977c;
+  -desk-success-hover: #118068;
+  -desk-success-wash: #f1fbf7;
+  -desk-success-border: #bfe4d6;
+  -desk-success-ink: #127359;
+
+  -desk-warning: #e27e35;
+  -desk-warning-wash: #fff6e8;
+  -desk-warning-border: #f0d5a0;
+  -desk-warning-ink: #9c5311;
+
+  -desk-danger: #c92c35;
+  -desk-danger-hover: #af202b;
+  -desk-danger-wash: #fff0ef;
+  -desk-danger-border: #f1c1bd;
+  -desk-danger-ink: #b3332e;
+
+  -desk-info: #2578e6;
+  -desk-info-wash: #edf5ff;
+  -desk-info-border: #c0d8f6;
+  -desk-info-ink: #1264ca;
+
+  -desk-neutral-wash: #f0f1f3;
+  -desk-neutral-ink: #465263;
+
+  /* Highlights, veils & shadows */
+  -desk-highlight-bg: #ffe487;
+  -desk-highlight-ink: #1f1f1f;
+  -desk-calendar-edge-bg: #171717;
+  -desk-calendar-edge-ink: #ffffff;
+  -desk-calendar-range-bg: #e8ecf2;
+  -desk-veil: rgba(244, 245, 247, 0.76);
+  -desk-shadow-soft: rgba(15, 23, 42, 0.08);
+  -desk-shadow-medium: rgba(15, 23, 42, 0.14);
+  -desk-star-fill: #f59e0b;
+
+  /* Legacy alias compatibility */
+  -workspace: -desk-workspace;
+  -surface: -desk-surface;
+  -ink: -desk-ink;
+  -quiet: -desk-quiet;
+  -rule: -desk-rule;
+  -wash: -desk-wash;
+  -accent: -desk-accent;
+  -accent-light: -desk-accent-wash;
+  -focus-ring: -desk-focus-ring;
+  -success: -desk-success;
+  -warn-ink: -desk-warning-ink;
+  -warn-wash: -desk-warning-wash;
+  -danger: -desk-danger;
+  -danger-ink: -desk-danger-ink;
+  -danger-wash: -desk-danger-wash;
+}

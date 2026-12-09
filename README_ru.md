@@ -1,57 +1,90 @@
-# DeskUI
+# DeskUI 2.0
 
 ![Latest version](https://img.shields.io/maven-metadata/v?metadataUrl=https%3A%2F%2Frepo.arial.su%2Fsnapshots%2Fdesk%2Fui%2Fdeskui-core%2Fmaven-metadata.xml&label=Latest%20version&style=for-the-badge&color=6366f1)
 
-[English](README.md) | [Русский](README_ru.md)
+[English](README.md) | [Русский](README_ru.md) | [AI-инструкция разработчика кита (AGENTS.md)](AGENTS.md) | [AI-инструкция пользователя кита](docs/AGENTS_CONSUMER.md)
 
-ТуДу... Заполнить информацию о DeskUI
+**DeskUI** — модульный **JavaFX 21+ UI Kit** на семантических дизайн-токенах для быстрого создания современных десктопных интерфейсов на чистом Java/Kotlin без громоздкого FXML. Поддерживает **светлую и тёмную тему из коробки** и архитектуру **кардинальной смены визуального стиля на лету** (от строгого корпоративного SaaS-интерфейса `StudioTheme` до игрового детского интерфейса `KidsTheme` с тактильными 3D-кнопками и шрифтом Nunito для детей).
 
-### Требования
-- JDK 21 или выше
-- Любой язык для JVM
+---
 
-### Установка
+## Модульная структура
 
-1. Укажите репозиторий проекта DeskUI:
-> Метод 1: Через сторонний репозиторий, который содержит DeskUI
-> ```kotlin
-> repositories {
->     maven("https://repo.arial.su/releases")
-> 
->     // ...Или если вы хотите использовать снапшоты
->     maven("https://repo.arial.su/snapshots")
-> }
-> ```
+| Модуль | Артефакт | Назначение |
+|---|---|---|
+| **Core** | `deskui-core` | Движок тем (`DeskTheme`, `DeskThemeManager`, `ColorMode`, `ThemePalette`, `MotionProfile`, `BackdropRenderer`), базовая тема `StudioTheme` (Light & Dark), реактивная локализация `DeskI18n` (RU/EN), каталог из 52+ векторных иконок `Icons`, фабрика примитивов `Ui` и утилиты |
+| **Controls** | `deskui-controls` | 22+ универсальных компонента: `SegmentedControl`, `SelectableTile`, `SplitActionButton`, `ChipGroup`, `FormField`, `SearchBar`, `PasswordInputField`, `NumberSpinnerField`, `AnswerInputField`, `KeyPad`, `ToggleSwitch`, `SliderField`, `TagInputField`, `RatingControl`, `DateRangePicker`, `StatusChip`, `Avatar`, `Badge`, `KeyValueList`, `EmptyState`, `AccordionPane`, `TimelineView`, `Callout`, `FeedbackBanner`, `SegmentedProgressBar`, `StepIndicator`, `ProgressRing`, `Skeletons`, `CursorHint`, `ModalDialog`, `Drawer`, `Popover`, `CommandPalette` (`Ctrl+K`) |
+| **Layout** | `deskui-layout` | Оболочка приложения `WorkspaceShell` (сайдбар, minimal-режим, динамический хром и процедурный Canvas-фон темы, тосты), `ResponsiveColumns`, `ResponsiveGrid`, `TabStrip`, `Breadcrumbs` |
+| **Data** | `deskui-data` | `DataTable` (независимый ресайз колонок, анимированные разделители, меню видимости столбцов, подсветка поиска, бейдж/спарклайн/экшен-колонки) и синхронизированный `PaginationBar` |
+| **Charts** | `deskui-charts` | Интерактивные графики `Charts` (`TrendPlot` с drag-to-zoom, кольцевые индикаторы, KPI-карточки, горизонтальные и сегментированные бары), `Sparkline`, матрица `HeatmapGrid` |
+| **Kids Theme** | `deskui-theme-kids` | Детская игровая тема `KidsTheme` (светлый режим *Sunny Classroom* и тёмный *Space Explorer*): встроенный округлый шрифт `Nunito`, 3D-кнопки и плитки с физическим нажатием, скруглённые карточки, математический/звёздный паттерн фона и пружинящие анимации |
+| **All-in-One** | `deskui-all` | Зонтичный модуль со всеми библиотеками + фасад `DeskKit` и тема `NORDIC_THEME` |
+| **Demo** | `deskui-demo` | Интерактивная витрина всех компонентов + готовый кейс **«Тренажёр таблицы умножения»** |
 
-> Метод 2: Через GitHub Packages
-> ```kotlin
-> repositories {
->     maven("https://maven.pkg.github.com/AxieFeat/DeskUI") {
->         credentials {
->             // GitHub Packages требует авторизации :(
->
->             username = System.getenv("GITHUB_ACTOR") // Переменная окружения с вашим логином GitHub
->             password = System.getenv("GITHUB_TOKEN") // Переменная с вашим токеном GitHub
->         }
->     }
-> }
-> ```
+---
 
-> Метод 3: Через JitPack
-> ```kotlin
-> repositories {
->     maven("https://jitpack.io")
-> }
-> ```
-2. Добавьте зависимость в ваш проект:
+## Быстрый старт
+
+### 1. Запуск интерактивного Demo-приложения
+```bash
+./gradlew :deskui-demo:run
+```
+
+### 2. Подключение к вашему проекту
+
 ```kotlin
+repositories {
+    maven("https://repo.arial.su/releases")
+    maven("https://repo.arial.su/snapshots")
+    // или maven("https://jitpack.io")
+}
+
 dependencies {
-    // Версия DeskUI может быть первыми 7 символами хеша коммита.
-    // Хеш коммита можно взять из истории - https://github.com/AxieFeat/DeskUI/commits/master/
+    // Весь UI Kit одной зависимостью (включая KidsTheme):
+    implementation("desk.ui:deskui-all:<version>")
 
-    // Или если вы хотите использовать конкретную версию
-    // Посмотрите в начало этого README для последней версии.
-
-    implementation("desk.ui:deskui-core:<version>")
+    // Или только нужные модули:
+    // implementation("desk.ui:deskui-core:<version>")
+    // implementation("desk.ui:deskui-controls:<version>")
+    // implementation("desk.ui:deskui-layout:<version>")
 }
 ```
+
+### 3. Пример переключения тем и Светлого / Тёмного режима
+
+```java
+var shell = new WorkspaceShell("Таблица умножения", Icons.ROCKET, "DeskUI 2.0", null);
+shell.addColorModeToggle(); // Кнопка Солнце/Луна в шапке из коробки
+
+var scene = new Scene(shell, 1200, 780);
+DeskKit.init(scene, KidsTheme.INSTANCE, ColorMode.LIGHT);
+
+// Кардинальная смена стиля всего интерфейса одной строкой без изменения кода экранов:
+DeskThemeManager.setTheme(StudioTheme.INSTANCE); // Строгий SaaS-интерфейс
+DeskThemeManager.setTheme(KidsTheme.INSTANCE);   // Детский игровой интерфейс (10 лет)
+
+// Светлая / Тёмная тема из коробки:
+DeskThemeManager.setColorMode(ColorMode.DARK);
+DeskThemeManager.toggleColorMode();
+```
+
+### 4. Создание собственной темы
+
+```java
+DeskTheme custom = CustomDeskTheme.builder("ocean", "Ocean Breeze")
+    .extendStudioWith(lightCssUrl, darkCssUrl)
+    .palette(lightPalette, darkPalette)
+    .motion(MotionProfile.playful())
+    .drawHairlineChrome(false)
+    .backdrop(BackdropRenderer.NONE)
+    .surfaceCornerRadius(14.0)
+    .build();
+
+DeskThemeManager.setTheme(custom);
+```
+
+---
+
+## Требования
+- **JDK 21** или выше
+- Любой язык JVM (Java, Kotlin, Scala)

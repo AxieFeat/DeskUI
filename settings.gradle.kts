@@ -24,13 +24,16 @@ pluginManagement {
 }
 
 project("core")
+project("controls")
+project("layout")
+project("data")
+project("charts")
+project("theme-kids")
+project("all")
+project("demo")
 
 /**
- * Function for including main subprojects.
- *
- * @param moduleName Name of subproject without project prefix.
- *
- * @return The final name of the subproject includes the project prefix.
+ * Includes a subproject prefixed with `${rootProject.name}-`.
  */
 fun project(moduleName: String): String {
     return "${rootProject.name}-$moduleName".also { name -> include(name) }

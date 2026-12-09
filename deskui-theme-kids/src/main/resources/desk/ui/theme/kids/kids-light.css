@@ -1,0 +1,94 @@
+/* Kids Arcade Theme — Light Mode ("Sunny Classroom") */
+.root {
+  /* Warm paper-cream workspace & bright crisp cards */
+  -desk-workspace: #fffaf0;
+  -desk-surface: #ffffff;
+  -desk-surface-elevated: #ffffff;
+  -desk-surface-subtle: #fff4df;
+  -desk-surface-input: #ffffff;
+  -desk-table-header: #fff5e4;
+  -desk-table-header-fade: rgba(255, 245, 228, 0.0);
+
+  /* Friendly high-readability ink */
+  -desk-ink: #1e1b4b;
+  -desk-ink-secondary: #312e81;
+  -desk-quiet: #64618c;
+  -desk-muted: #9693b8;
+  -desk-glyph: #5b578a;
+  -desk-glyph-active: #4f46e5;
+  -desk-brand-fill: #ff7a1a;
+
+  /* Chunky borders & 3D tactile button lips */
+  -desk-rule: #e7decb;
+  -desk-rule-subtle: #f2ead9;
+  -desk-rule-hover: #cfc2a9;
+  -desk-frame-outer: #e4d8c0;
+  -desk-frame-shell: #fff6e5;
+  -desk-frame-inner: #d7c7a9;
+  -kids-btn-lip: #d9ceb8;
+  -kids-accent-lip: #3730a3;
+  -kids-success-lip: #059669;
+  -kids-danger-lip: #be123c;
+
+  /* Playful washes */
+  -desk-wash: #f6efe0;
+  -desk-wash-hover: #f1e7d3;
+  -desk-wash-active: #e8dcc4;
+  -desk-control-hover: #fffcf5;
+  -desk-control-pressed: #f5ecda;
+  -desk-seg-bg: #f3ead8;
+  -desk-seg-border: #e4d7be;
+  -desk-seg-hover: rgba(255, 255, 255, 0.65);
+  -desk-switch-off: #e2d7c3;
+  -desk-switch-off-border: #d1c3aa;
+  -desk-scrollbar-thumb: #cfc3ad;
+  -desk-scrollbar-thumb-hover: #b3a48b;
+
+  /* Energetic Royal Indigo-Violet primary accent */
+  -desk-accent-top: #6366f1;
+  -desk-accent: #4f46e5;
+  -desk-accent-border-solid: #3730a3;
+  -desk-accent-hover: #5b54f0;
+  -desk-accent-pressed: #4338ca;
+  -desk-accent-wash: #eef2ff;
+  -desk-accent-border: #a5b4fc;
+  -desk-accent-ink: #4338ca;
+  -desk-on-accent: #ffffff;
+  -desk-focus-ring: #6366f1;
+
+  /* Candy semantic tones */
+  -desk-success: #10b981;
+  -desk-success-hover: #059669;
+  -desk-success-wash: #ecfdf5;
+  -desk-success-border: #6ee7b7;
+  -desk-success-ink: #047857;
+
+  -desk-warning: #f59e0b;
+  -desk-warning-wash: #fffbeb;
+  -desk-warning-border: #fcd34d;
+  -desk-warning-ink: #b45309;
+
+  -desk-danger: #f43f5e;
+  -desk-danger-hover: #e11d48;
+  -desk-danger-wash: #fff1f2;
+  -desk-danger-border: #fda4af;
+  -desk-danger-ink: #be123c;
+
+  -desk-info: #0ea5e9;
+  -desk-info-wash: #f0f9ff;
+  -desk-info-border: #7dd3fc;
+  -desk-info-ink: #0369a1;
+
+  -desk-neutral-wash: #f3ece0;
+  -desk-neutral-ink: #524f78;
+
+  -desk-highlight-bg: #fde047;
+  -desk-highlight-ink: #1e1b4b;
+  -desk-calendar-edge-bg: #4f46e5;
+  -desk-calendar-edge-ink: #ffffff;
+  -desk-calendar-range-bg: #e0e7ff;
+  -desk-veil: rgba(255, 250, 240, 0.78);
+  -desk-shadow-soft: rgba(79, 70, 229, 0.09);
+  -desk-shadow-medium: rgba(30, 27, 75, 0.15);
+  -desk-star-fill: #fbbf24;
+}
