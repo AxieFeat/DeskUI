@@ -1,0 +1,35 @@
+@file:Suppress("UnstableApiUsage")
+
+enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
+
+rootProject.name = "deskui"
+
+dependencyResolutionManagement {
+    repositoriesMode = RepositoriesMode.PREFER_SETTINGS
+
+    repositories {
+        mavenCentral()
+    }
+}
+
+pluginManagement {
+    includeBuild("build-logic")
+
+    repositories {
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+project("core")
+
+/**
+ * Function for including main subprojects.
+ *
+ * @param moduleName Name of subproject without project prefix.
+ *
+ * @return The final name of the subproject includes the project prefix.
+ */
+fun project(moduleName: String): String {
+    return "${rootProject.name}-$moduleName".also { name -> include(name) }
+}
