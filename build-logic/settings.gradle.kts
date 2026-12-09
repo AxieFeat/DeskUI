@@ -4,6 +4,7 @@ rootProject.name = "build-logic"
 
 dependencyResolutionManagement {
     repositories {
+        maven("https://googleapis.com")
         gradlePluginPortal()
         mavenCentral()
     }
