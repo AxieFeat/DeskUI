@@ -176,7 +176,7 @@
   -fx-background-color: -kids-btn-lip, -desk-surface;
   -fx-background-insets: 0, 2 2 5 2;
   -fx-background-radius: 17, 15;
-  -fx-padding: 15 18 17 18;
+  -fx-padding: 14 18 19 18;
   -fx-min-height: 62;
 }
 .button.selectable-tile:hover {
@@ -230,8 +230,25 @@
 }
 
 .answer-field {
-  -fx-background-radius: 22, 21, 16, 15;
-  -fx-min-height: 68;
+  -fx-background-color: -desk-rule, -desk-surface-input;
+  -fx-background-insets: 0, 2.5;
+  -fx-background-radius: 18, 15.5;
+  -fx-min-height: 62;
+}
+.answer-field:focus-within {
+  -fx-background-color: -desk-accent, -desk-surface-input;
+  -fx-background-insets: 0, 3;
+  -fx-background-radius: 18, 15;
+}
+.answer-field:correct {
+  -fx-background-color: -desk-success, -desk-success-wash;
+  -fx-background-insets: 0, 3;
+  -fx-background-radius: 18, 15;
+}
+.answer-field:wrong {
+  -fx-background-color: -desk-danger, -desk-danger-wash;
+  -fx-background-insets: 0, 3;
+  -fx-background-radius: 18, 15;
 }
 .answer-field .text-field,
 .answer-field .text-field:focused {
@@ -240,9 +257,11 @@
 }
 
 .button.keypad-key {
-  -fx-min-height: 54;
+  -fx-min-width: 66;
+  -fx-min-height: 45;
+  -fx-padding: 6 10 8 10;
   -fx-font-family: "Nunito ExtraBold";
-  -fx-font-size: 21px;
+  -fx-font-size: 20px;
 }
 
 .status-chip {
@@ -281,6 +300,9 @@
   -fx-border-radius: 10;
   -fx-border-width: 1.5;
   -fx-min-height: 36;
+}
+.drawer-content .heatmap-cell {
+  -fx-min-height: 31;
 }
 .heatmap-cell-label {
   -fx-font-family: "Nunito Bold";

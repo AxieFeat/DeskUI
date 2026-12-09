@@ -50,33 +50,33 @@
   -desk-accent-border-solid: #5535e0;
   -desk-accent-hover: #8568ff;
   -desk-accent-pressed: #5e3ee8;
-  -desk-accent-wash: rgba(124, 92, 255, 0.22);
-  -desk-accent-border: rgba(167, 139, 250, 0.50);
-  -desk-accent-ink: #c4b5fd;
+  -desk-accent-wash: #292259;
+  -desk-accent-border: rgba(167, 139, 250, 0.52);
+  -desk-accent-ink: #ddd6fe;
   -desk-on-accent: #ffffff;
   -desk-focus-ring: #a78bfa;
 
-  /* Neon Space semantic tones */
+  /* Neon Space semantic tones (opaque dark washes prevent multi-layer background bleed) */
   -desk-success: #18c998;
   -desk-success-hover: #12b084;
-  -desk-success-wash: rgba(24, 201, 152, 0.18);
-  -desk-success-border: rgba(52, 211, 153, 0.48);
+  -desk-success-wash: #153536;
+  -desk-success-border: rgba(52, 211, 153, 0.50);
   -desk-success-ink: #6ee7b7;
 
   -desk-warning: #fbbf24;
-  -desk-warning-wash: rgba(251, 191, 36, 0.17);
-  -desk-warning-border: rgba(251, 191, 36, 0.46);
+  -desk-warning-wash: #332a1e;
+  -desk-warning-border: rgba(251, 191, 36, 0.48);
   -desk-warning-ink: #fde68a;
 
   -desk-danger: #fb4f72;
   -desk-danger-hover: #e6395c;
-  -desk-danger-wash: rgba(251, 79, 114, 0.19);
-  -desk-danger-border: rgba(251, 113, 133, 0.48);
+  -desk-danger-wash: #3a1c31;
+  -desk-danger-border: rgba(251, 113, 133, 0.50);
   -desk-danger-ink: #fda4af;
 
   -desk-info: #38bdf8;
-  -desk-info-wash: rgba(56, 189, 248, 0.18);
-  -desk-info-border: rgba(56, 189, 248, 0.46);
+  -desk-info-wash: #192e4d;
+  -desk-info-border: rgba(56, 189, 248, 0.48);
   -desk-info-ink: #7dd3fc;
 
   -desk-neutral-wash: #2b264f;
@@ -86,7 +86,7 @@
   -desk-highlight-ink: #fef08a;
   -desk-calendar-edge-bg: #7c5cff;
   -desk-calendar-edge-ink: #ffffff;
-  -desk-calendar-range-bg: rgba(124, 92, 255, 0.26);
+  -desk-calendar-range-bg: #2d2563;
   -desk-veil: rgba(11, 9, 23, 0.76);
   -desk-shadow-soft: rgba(0, 0, 0, 0.42);
   -desk-shadow-medium: rgba(0, 0, 0, 0.60);

@@ -125,7 +125,7 @@ public final class SelectableTile extends Button {
     double contentWidth = Math.max(120, resolvedWidth - insetsX);
     double contentHeight = row.prefHeight(contentWidth);
     double cssMin = getMinHeight() > 0 ? getMinHeight() : 0;
-    return Math.max(cssMin, Math.ceil(contentHeight + insetsY));
+    return Math.max(cssMin, Math.ceil(contentHeight + insetsY + 6));
   }
 
   public SelectableTile setOnChoose(Runnable onChoose) {

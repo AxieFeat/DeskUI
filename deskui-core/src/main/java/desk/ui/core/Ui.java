@@ -192,12 +192,25 @@ public final class Ui {
 
   public static VBox pageHeading(String title, String description, Node... trailingActions) {
     var titleLabel = label(title, "page-title");
+    titleLabel.setWrapText(true);
+    titleLabel.setMinWidth(160);
+    titleLabel.setMinHeight(Region.USE_PREF_SIZE);
     Node headerRow;
     if (trailingActions == null || trailingActions.length == 0) {
       headerRow = titleLabel;
     } else {
-      var row = new HBox(10, titleLabel, spacer());
-      row.getChildren().addAll(trailingActions);
+      var actionsBox = new HBox(8);
+      actionsBox.setAlignment(Pos.CENTER_RIGHT);
+      actionsBox.setMinWidth(Region.USE_PREF_SIZE);
+      for (Node action : trailingActions) {
+        if (action instanceof Region r) {
+          r.setMinWidth(Region.USE_PREF_SIZE);
+        }
+        actionsBox.getChildren().add(action);
+      }
+      HBox.setHgrow(titleLabel, Priority.ALWAYS);
+      titleLabel.setMaxWidth(Double.MAX_VALUE);
+      var row = new HBox(16, titleLabel, actionsBox);
       row.setAlignment(Pos.CENTER_LEFT);
       headerRow = row;
     }
@@ -205,6 +218,7 @@ public final class Ui {
     if (description != null && !description.isBlank()) {
       var desc = label(description, "page-description");
       desc.setWrapText(true);
+      desc.setMinHeight(Region.USE_PREF_SIZE);
       box.getChildren().add(desc);
     }
     box.getStyleClass().add("page-heading");
@@ -212,9 +226,17 @@ public final class Ui {
   }
 
   public static HBox sectionHeading(String title, Node... trailingActions) {
-    var row = new HBox(10, sectionTitle(title), spacer());
+    var titleLabel = sectionTitle(title);
+    titleLabel.setWrapText(true);
+    titleLabel.setMinHeight(Region.USE_PREF_SIZE);
+    var row = new HBox(10, titleLabel, spacer());
     if (trailingActions != null && trailingActions.length > 0) {
-      row.getChildren().addAll(trailingActions);
+      for (Node action : trailingActions) {
+        if (action instanceof Region r) {
+          r.setMinWidth(Region.USE_PREF_SIZE);
+        }
+        row.getChildren().add(action);
+      }
     }
     row.setAlignment(Pos.CENTER_LEFT);
     row.getStyleClass().add("section-line");

@@ -110,16 +110,19 @@ public final class DataTable {
     return table;
   }
 
+  private static double tableChrome(TableView<?> table) {
+    double borderInsets = table.snappedTopInset() + table.snappedBottomInset();
+    double base = HEADER_HEIGHT + Math.max(8, borderInsets + 5);
+    return base
+        + (table.getPseudoClassStates().contains(HORIZONTAL_SCROLLBAR) ? HORIZONTAL_BAR_HEIGHT : 0);
+  }
+
   public static void fillViewport(
       TableView<?> table, javafx.scene.control.ScrollPane scroll, int minRows) {
     int floorRows = Math.max(3, minRows);
     java.util.function.DoubleSupplier targetPref =
         () -> {
-          double chrome =
-              TABLE_CHROME
-                  + (table.getPseudoClassStates().contains(HORIZONTAL_SCROLLBAR)
-                      ? HORIZONTAL_BAR_HEIGHT
-                      : 0);
+          double chrome = tableChrome(table);
           double minPreferred = chrome + rowHeight(table) * floorRows;
           double viewportHeight = scroll.getViewportBounds().getHeight();
           if (viewportHeight <= 0) return minPreferred;
@@ -150,11 +153,7 @@ public final class DataTable {
 
   public static void fit(TableView<?> table) {
     double rows = table.getItems().isEmpty() ? 68 : rowsHeight(table);
-    double chrome =
-        TABLE_CHROME
-            + (table.getPseudoClassStates().contains(HORIZONTAL_SCROLLBAR)
-                ? HORIZONTAL_BAR_HEIGHT
-                : 0);
+    double chrome = tableChrome(table);
     double full = chrome + rows;
     table.setMinHeight(Math.min(full, chrome + rowHeight(table) * 3));
     if (!table.prefHeightProperty().isBound()) {
@@ -207,7 +206,7 @@ public final class DataTable {
       String title, Function<T, String> value, double prefWidth) {
     var column = new TableColumn<T, String>(title);
     column.setPrefWidth(prefWidth);
-    column.setMinWidth(Math.max(prefWidth * .68, title.length() * 7.2 + 48));
+    column.setMinWidth(Math.max(prefWidth * .72, title.length() * 8.5 + 58));
     column.setReorderable(false);
     column.setCellValueFactory(e -> new ReadOnlyStringWrapper(value.apply(e.getValue())));
     column.setCellFactory(
@@ -744,7 +743,7 @@ public final class DataTable {
       double columns =
           table.getVisibleLeafColumns().stream().mapToDouble(TableColumn::getWidth).sum();
       double rows = rowsHeight(table);
-      boolean vertical = rows > getHeight();
+      boolean vertical = rows > getHeight() + 1.5;
       if (table.getColumnResizePolicy() instanceof IndependentColumnResize policy
           && !policy.manuallySized) {
         policy.fitToWidth(table, getWidth() - (vertical ? VERTICAL_BAR_WIDTH : 0));
