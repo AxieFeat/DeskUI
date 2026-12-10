@@ -1,6 +1,6 @@
 # DeskUI 2.0
 
-![Latest release](https://img.shields.io/maven-metadata/v?metadataUrl=https%3A%2F%2Frepo.arial.su%2Freleases%2Fdesk%2Fui%2Fdeskui-core%2Fmaven-metadata.xml&label=Latest%20release&style=for-the-badge&color=6366f1)
+![Latest release](https://img.shields.io/badge/dynamic/xml?url=https%3A%2F%2Frepo.arial.su%2Freleases%2Fdesk%2Fui%2Fdeskui-core%2Fmaven-metadata.xml&query=%2F%2Fmetadata%2Fversioning%2Frelease&label=Latest%20release&style=for-the-badge&color=6366f1)
 ![Latest version](https://img.shields.io/maven-metadata/v?metadataUrl=https%3A%2F%2Frepo.arial.su%2Fsnapshots%2Fdesk%2Fui%2Fdeskui-core%2Fmaven-metadata.xml&label=Latest%20version&style=for-the-badge&color=6366f1)
 
 [English](README.md) | [Русский](README_ru.md) | [AI-инструкция разработчика кита (AGENTS.md)](AGENTS.md) | [AI-инструкция пользователя кита](docs/AGENTS_CONSUMER.md)
