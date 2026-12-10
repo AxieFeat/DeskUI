@@ -1576,7 +1576,13 @@
 .dashboard-table .table-row-cell:empty .table-cell,
 .dashboard-table .table-row-cell:last-data-row .table-cell,
 .dashboard-table .table-row-cell:before-paint .table-cell,
-.dashboard-table .table-row-cell:painted:paint-end .table-cell { -fx-border-color: transparent; }
+.dashboard-table .table-row-cell:painted:paint-end .table-cell,
+.dashboard-table .table-row-cell.row-danger:last-data-row .table-cell,
+.dashboard-table .table-row-cell.row-danger:before-paint .table-cell,
+.dashboard-table .table-row-cell.row-danger:painted:paint-end .table-cell,
+.dashboard-table .table-row-cell.row-muted:last-data-row .table-cell,
+.dashboard-table .table-row-cell.row-muted:before-paint .table-cell,
+.dashboard-table .table-row-cell.row-muted:painted:paint-end .table-cell { -fx-border-color: transparent; }
 
 .dashboard-table .row-action-button {
   -fx-background-color: -desk-surface;

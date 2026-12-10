@@ -75,6 +75,7 @@ public final class DataTable {
   private static final String ROW_SIZING = "deskui-row-sizing";
   private static final String VIEWPORT_FIT = "deskui-viewport-fit";
   private static final String ORDER_TRACKER = "deskui-order-tracker";
+  private static final String ACTUAL_HEADER_HEIGHT = "deskui-actual-header-h";
 
   /**
    * Smart human/numeric comparator handling integers, signed values, comma/dot decimals, space-
@@ -130,7 +131,11 @@ public final class DataTable {
     if (borderInsets <= 0) {
       borderInsets = DeskThemeManager.getTheme().surfaceCornerRadius() > 12 ? 4 : 2;
     }
-    double base = HEADER_HEIGHT + borderInsets + 1;
+    double headerH =
+        table.getProperties().get(ACTUAL_HEADER_HEIGHT) instanceof Double measured && measured > 0
+            ? measured
+            : HEADER_HEIGHT;
+    double base = headerH + borderInsets + 2;
     return base
         + (table.getPseudoClassStates().contains(HORIZONTAL_SCROLLBAR)
             ? HORIZONTAL_BAR_THICKNESS
@@ -477,6 +482,14 @@ public final class DataTable {
       double arc = innerR * 2;
 
       var header = getTableHeaderRow();
+      double measuredHeaderH = Math.ceil(header.getHeight());
+      if (measuredHeaderH > 0) {
+        Object prev = getSkinnable().getProperties().get(ACTUAL_HEADER_HEIGHT);
+        if (!(prev instanceof Double d) || Math.abs(d - measuredHeaderH) > 0.5) {
+          getSkinnable().getProperties().put(ACTUAL_HEADER_HEIGHT, measuredHeaderH);
+          Platform.runLater(() -> fit(getSkinnable()));
+        }
+      }
       headerClip.setX(0);
       headerClip.setY(0);
       headerClip.setWidth(Math.max(0, header.getWidth()));
