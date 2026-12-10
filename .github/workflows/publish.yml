@@ -3,11 +3,11 @@ name: Publish to GitHub Packages and Reposilite
 on:
   push:
     branches: ['**']
-    tags: ['**']
+    tags: ['v*']
   workflow_dispatch:
     inputs:
       tag:
-        description: Existing tag to publish
+        description: Existing tag to publish (must start with "v", e.g. v1.0.0)
         required: true
         type: string
       branch:
@@ -20,7 +20,7 @@ permissions:
 
 jobs:
   publish:
-    if: ${{ github.event.deleted != true && (github.event_name == 'workflow_dispatch' || github.ref_type != 'tag' || github.event.created == true) }}
+    if: ${{ github.event.deleted != true && (github.event_name == 'workflow_dispatch' || github.ref_type != 'tag' || (github.event.created == true && startsWith(github.ref_name, 'v'))) }}
     runs-on: ubuntu-latest
 
     permissions:
