@@ -85,7 +85,7 @@
   -fx-background-radius: 14 14 0 0;
 }
 .dashboard-table .table-row-cell {
-  -fx-padding: 0 3;
+  -fx-padding: 0;
   -fx-background-insets: 3 3 3 3;
 }
 .dashboard-table .table-row-cell:filled:hover,
@@ -109,10 +109,10 @@
   -fx-background-radius: 11;
 }
 .dashboard-table .scroll-bar:vertical {
-  -fx-padding: 6 3 8 2;
+  -fx-padding: 6 3 8 0;
 }
 .dashboard-table .scroll-bar:horizontal {
-  -fx-padding: 2 8 3 6;
+  -fx-padding: 0 8 3 6;
 }
 .column-settings-menu {
   -fx-background-radius: 14;

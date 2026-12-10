@@ -29,9 +29,14 @@ class DemoSmokeTest {
   static void startJavaFx() {
     try {
       var latch = new CountDownLatch(1);
-      Platform.startup(latch::countDown);
+      Platform.startup(
+          () -> {
+            Platform.setImplicitExit(false);
+            latch.countDown();
+          });
       toolkitAvailable = latch.await(10, TimeUnit.SECONDS);
     } catch (IllegalStateException alreadyStarted) {
+      Platform.runLater(() -> Platform.setImplicitExit(false));
       toolkitAvailable = true;
     } catch (Throwable unavailable) {
       toolkitAvailable = false;

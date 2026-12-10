@@ -11,3 +11,7 @@ dependencies {
 application {
     mainClass.set("desk.ui.demo.DeskDemoLauncher")
 }
+
+tasks.test {
+    systemProperty("screenshotsDir", System.getProperty("screenshotsDir", ""))
+}

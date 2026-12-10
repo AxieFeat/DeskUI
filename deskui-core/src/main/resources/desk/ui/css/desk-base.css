@@ -1553,17 +1553,38 @@
   -fx-text-fill: -desk-ink;
   -fx-padding: 0 16;
   -fx-alignment: center-left;
-  -fx-border-color: transparent transparent -desk-rule-subtle transparent;
-  -fx-border-width: 0 0 1 0;
+  -fx-border-color: transparent;
+  -fx-border-width: 0;
 }
-.dashboard-table .table-row-cell { -fx-padding: 0 2; -fx-background-insets: 2 2 2 2; }
-.dashboard-table .table-row-cell:filled:hover, .dashboard-table .table-row-cell:filled:selected { -fx-background-radius: 6; }
+.dashboard-table .table-row-cell {
+  -fx-padding: 0;
+  -fx-background-insets: 2 2 2 2;
+  -fx-border-color: transparent;
+  -fx-border-width: 0;
+}
+.dashboard-table .table-row-divider {
+  -fx-background-color: -desk-rule-subtle;
+}
+.dashboard-table .table-row-cell:filled:hover,
+.dashboard-table .table-row-cell:filled:selected {
+  -fx-background-radius: 6;
+}
+.dashboard-table .table-row-cell:filled:hover .table-row-divider,
+.dashboard-table .table-row-cell:filled:selected .table-row-divider {
+  -fx-background-color: transparent;
+}
 .dashboard-table .table-row-cell:filled:selected { -fx-background-color: -desk-wash-active; }
-.dashboard-table .table-row-cell.row-danger { -fx-background-color: -desk-danger-wash; }
+.dashboard-table .table-row-cell.row-danger {
+  -fx-background-color: -desk-danger-wash;
+}
+.dashboard-table .table-row-cell.row-danger .table-row-divider,
+.dashboard-table .table-row-cell.row-danger:filled:hover .table-row-divider,
+.dashboard-table .table-row-cell.row-danger:filled:selected .table-row-divider {
+  -fx-background-color: -desk-danger-border;
+}
 .dashboard-table .table-row-cell.row-danger:filled:hover,
-.dashboard-table .table-row-cell.row-danger:filled:selected { -fx-background-color: -desk-danger-wash-hover; }
-.dashboard-table .table-row-cell.row-danger .table-cell {
-  -fx-border-color: transparent transparent -desk-danger-border transparent;
+.dashboard-table .table-row-cell.row-danger:filled:selected {
+  -fx-background-color: -desk-danger-wash-hover;
 }
 .dashboard-table .table-row-cell.row-muted { -fx-background-color: -desk-surface-subtle; }
 .dashboard-table .table-row-cell.row-muted:filled:hover,
@@ -1573,16 +1594,6 @@
 .dashboard-table .table-row-cell:painted:paint-end:filled { -fx-background-insets: 0 2 2 2; -fx-background-radius: 0 0 6 6; }
 .dashboard-table .table-row-cell:painted:paint-start:paint-end:filled { -fx-background-insets: 2 2 2 2; -fx-background-radius: 6; }
 .dashboard-table .table-row-cell:empty { -fx-background-color: -desk-surface; }
-.dashboard-table .table-row-cell:empty .table-cell,
-.dashboard-table .table-row-cell:last-data-row .table-cell,
-.dashboard-table .table-row-cell:before-paint .table-cell,
-.dashboard-table .table-row-cell:painted:paint-end .table-cell,
-.dashboard-table .table-row-cell.row-danger:last-data-row .table-cell,
-.dashboard-table .table-row-cell.row-danger:before-paint .table-cell,
-.dashboard-table .table-row-cell.row-danger:painted:paint-end .table-cell,
-.dashboard-table .table-row-cell.row-muted:last-data-row .table-cell,
-.dashboard-table .table-row-cell.row-muted:before-paint .table-cell,
-.dashboard-table .table-row-cell.row-muted:painted:paint-end .table-cell { -fx-border-color: transparent; }
 
 .dashboard-table .row-action-button {
   -fx-background-color: -desk-surface;
@@ -1608,8 +1619,8 @@
 .scroll-bar .thumb:hover { -fx-background-color: -desk-scrollbar-thumb-hover; }
 .scroll-bar .increment-button, .scroll-bar .decrement-button { -fx-padding: 0; -fx-background-color: transparent; }
 .scroll-bar .increment-arrow, .scroll-bar .decrement-arrow { -fx-padding: 0; }
-.dashboard-table .scroll-bar:vertical { -fx-pref-width: 12; -fx-min-width: 12; -fx-max-width: 12; -fx-padding: 4 2 5 2; }
-.dashboard-table .scroll-bar:horizontal { -fx-pref-height: 12; -fx-min-height: 12; -fx-max-height: 12; -fx-padding: 2 5 2 4; }
+.dashboard-table .scroll-bar:vertical { -fx-pref-width: 12; -fx-min-width: 12; -fx-max-width: 12; -fx-padding: 4 2 4 1; }
+.dashboard-table .scroll-bar:horizontal { -fx-pref-height: 12; -fx-min-height: 12; -fx-max-height: 12; -fx-padding: 1 4 2 4; }
 
 /* Pagination */
 .table-count { -fx-padding: 0 0 0 6; -fx-text-fill: -desk-quiet; -fx-font-size: 12.5px; }

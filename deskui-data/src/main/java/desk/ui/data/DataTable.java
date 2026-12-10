@@ -75,7 +75,7 @@ public final class DataTable {
   private static final String ROW_SIZING = "deskui-row-sizing";
   private static final String VIEWPORT_FIT = "deskui-viewport-fit";
   private static final String ORDER_TRACKER = "deskui-order-tracker";
-  private static final String ACTUAL_HEADER_HEIGHT = "deskui-actual-header-h";
+  private static final String ACTUAL_CHROME = "deskui-actual-chrome";
 
   /**
    * Smart human/numeric comparator handling integers, signed values, comma/dot decimals, space-
@@ -131,11 +131,16 @@ public final class DataTable {
     if (borderInsets <= 0) {
       borderInsets = DeskThemeManager.getTheme().surfaceCornerRadius() > 12 ? 4 : 2;
     }
-    double headerH =
-        table.getProperties().get(ACTUAL_HEADER_HEIGHT) instanceof Double measured && measured > 0
-            ? measured
-            : HEADER_HEIGHT;
-    double base = headerH + borderInsets + 2;
+    double headerH = HEADER_HEIGHT;
+    if (table.getSkin() instanceof DashboardTableSkin<?> skin) {
+      var header = skin.headerRow();
+      double measured = header.getHeight() > 0 ? header.getHeight() : header.prefHeight(-1);
+      if (measured > 0) headerH = table.snapSizeY(measured);
+    }
+    double base =
+        table.getProperties().get(ACTUAL_CHROME) instanceof Double exact && exact > 0
+            ? exact
+            : borderInsets + headerH;
     return base
         + (table.getPseudoClassStates().contains(HORIZONTAL_SCROLLBAR)
             ? HORIZONTAL_BAR_THICKNESS
@@ -430,7 +435,12 @@ public final class DataTable {
         return resized;
       }
       if (!manuallySized && features.getContentWidth() > 0) {
-        fitToWidth(features.getTable(), features.getContentWidth());
+        TableView<?> table = features.getTable();
+        boolean vbar =
+            table.getSkin() instanceof DashboardTableSkin<?> skin
+                ? skin.isVerticalBarActive()
+                : table.getPseudoClassStates().contains(VERTICAL_SCROLLBAR);
+        fitToWidth(table, features.getContentWidth() - (vbar ? VERTICAL_BAR_WIDTH : 0));
         return true;
       }
       return true;
@@ -446,7 +456,16 @@ public final class DataTable {
       super(table);
       getTableHeaderRow().setClip(headerClip);
       getVirtualFlow().setClip(flowClip);
-      themeListener = obs -> table.requestLayout();
+      themeListener =
+          obs -> {
+            table.getProperties().remove(ACTUAL_CHROME);
+            Platform.runLater(
+                () -> {
+                  table.applyCss();
+                  fit(table);
+                  table.requestLayout();
+                });
+          };
       DeskThemeManager.revisionProperty().addListener(themeListener);
 
       var flow = (DashboardFlow<T>) getVirtualFlow();
@@ -473,6 +492,15 @@ public final class DataTable {
       super.dispose();
     }
 
+    TableHeaderRow headerRow() {
+      return getTableHeaderRow();
+    }
+
+    boolean isVerticalBarActive() {
+      var flow = (DashboardFlow<T>) getVirtualFlow();
+      return flow.verticalBar().isVisible() && !flow.suppressVertical.get();
+    }
+
     @Override
     protected void layoutChildren(double x, double y, double w, double h) {
       super.layoutChildren(x, y, w, h);
@@ -482,12 +510,22 @@ public final class DataTable {
       double arc = innerR * 2;
 
       var header = getTableHeaderRow();
-      double measuredHeaderH = Math.ceil(header.getHeight());
-      if (measuredHeaderH > 0) {
-        Object prev = getSkinnable().getProperties().get(ACTUAL_HEADER_HEIGHT);
-        if (!(prev instanceof Double d) || Math.abs(d - measuredHeaderH) > 0.5) {
-          getSkinnable().getProperties().put(ACTUAL_HEADER_HEIGHT, measuredHeaderH);
-          Platform.runLater(() -> fit(getSkinnable()));
+      double measuredChrome =
+          getSkinnable().snappedTopInset()
+              + getSkinnable().snappedBottomInset()
+              + header.getHeight();
+      if (header.getHeight() > 0 && measuredChrome > 0) {
+        Object prev = getSkinnable().getProperties().get(ACTUAL_CHROME);
+        if (!(prev instanceof Double d) || Math.abs(d - measuredChrome) > 0.25) {
+          getSkinnable().getProperties().put(ACTUAL_CHROME, measuredChrome);
+          fit(getSkinnable());
+          Platform.runLater(
+              () -> {
+                fit(getSkinnable());
+                if (getSkinnable().getParent() != null) {
+                  getSkinnable().getParent().requestLayout();
+                }
+              });
         }
       }
       headerClip.setX(0);
@@ -884,10 +922,46 @@ public final class DataTable {
               ? fill.apply(table.getItems().get(index + 1))
               : null;
       boolean next = color != null && color.equals(nextColor);
+      boolean isLastDataRow =
+          dataRow && index == table.getItems().size() - 1;
+      row.pseudoClassStateChanged(LAST_DATA_ROW, isLastDataRow);
       row.pseudoClassStateChanged(PAINTED, color != null);
       row.pseudoClassStateChanged(PAINT_START, color != null && !previous);
       row.pseudoClassStateChanged(PAINT_END, color != null && !next);
       row.pseudoClassStateChanged(BEFORE_PAINT, color == null && nextColor != null);
+
+      Region divider = (Region) row.getProperties().get("deskui-row-divider");
+      if (divider == null) {
+        divider = new Region();
+        divider.getStyleClass().add("table-row-divider");
+        divider.setManaged(false);
+        divider.setMouseTransparent(true);
+        row.getProperties().put("deskui-row-divider", divider);
+      }
+      if (row.getSkin() instanceof javafx.scene.control.SkinBase<?> sb) {
+        if (!sb.getChildren().contains(divider)) {
+          sb.getChildren().add(divider);
+        }
+        boolean showDivider =
+            dataRow
+                && !isLastDataRow
+                && !(color != null && !next)
+                && !(color == null && nextColor != null);
+        divider.setVisible(showDivider);
+        if (showDivider) {
+          double inset = DeskThemeManager.getTheme().surfaceCornerRadius() > 12 ? 3.0 : 2.0;
+          if (row.getBackground() != null && !row.getBackground().getFills().isEmpty()) {
+            double fillLeft = row.getBackground().getFills().getFirst().getInsets().getLeft();
+            if (fillLeft > 0) inset = fillLeft;
+          }
+          divider.resizeRelocate(
+              inset,
+              Math.max(0, row.getHeight() - 1),
+              Math.max(0, row.getWidth() - inset * 2),
+              1);
+          divider.toFront();
+        }
+      }
     }
   }
 
