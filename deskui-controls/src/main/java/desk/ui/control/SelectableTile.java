@@ -1,8 +1,11 @@
 package desk.ui.control;
 
 import desk.ui.core.Ui;
+import desk.ui.i18n.DeskI18n;
 import desk.ui.icon.Icons;
 import desk.ui.util.FxAnimations;
+import javafx.beans.InvalidationListener;
+import javafx.beans.WeakInvalidationListener;
 import javafx.beans.binding.Bindings;
 import javafx.css.PseudoClass;
 import javafx.geometry.Orientation;
@@ -11,6 +14,8 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.Label;
 import javafx.scene.layout.*;
+
+import java.util.Objects;
 
 /**
  * Interactive card-style button for option grids, mode selectors and quiz choices.
@@ -36,6 +41,8 @@ public final class SelectableTile extends Button {
   private final Label subLabel;
   private final StackPane statusSlot = new StackPane();
   private final HBox row = new HBox(12);
+  private final InvalidationListener localeListener = ignored -> refreshAccessibleText();
+  private String defaultAccessibleText;
   private Runnable action = () -> {};
   private boolean locked;
   private State currentState = State.NORMAL;
@@ -50,7 +57,6 @@ public final class SelectableTile extends Button {
     setMaxWidth(Double.MAX_VALUE);
     setMaxHeight(Double.MAX_VALUE);
     setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
-    setAccessibleText(subtitle == null || subtitle.isBlank() ? title : title + ". " + subtitle);
 
     titleLabel = Ui.label(title, "selectable-tile-title");
     titleLabel.setWrapText(true);
@@ -93,11 +99,10 @@ public final class SelectableTile extends Button {
     }
     row.getChildren().addAll(textBox, statusSlot);
     setGraphic(row);
+    DeskI18n.localeProperty().addListener(new WeakInvalidationListener(localeListener));
+    refreshAccessibleText();
 
-    super.setOnAction(
-        e -> {
-          if (!locked && action != null) action.run();
-        });
+    super.setOnAction(e -> action.run());
   }
 
   public static SelectableTile choice(String text, String shortcutKey, Runnable onChoose) {
@@ -128,6 +133,11 @@ public final class SelectableTile extends Button {
     return Math.max(cssMin, Math.ceil(contentHeight + insetsY + 6));
   }
 
+  @Override
+  public void fire() {
+    if (!locked) super.fire();
+  }
+
   public SelectableTile setOnChoose(Runnable onChoose) {
     this.action = onChoose == null ? () -> {} : onChoose;
     return this;
@@ -135,6 +145,7 @@ public final class SelectableTile extends Button {
 
   public void setTitle(String title) {
     titleLabel.setText(title);
+    refreshAccessibleText();
   }
 
   public String getTitle() {
@@ -146,6 +157,7 @@ public final class SelectableTile extends Button {
     subLabel.setText(hasSub ? subtitle : "");
     subLabel.setVisible(hasSub);
     subLabel.setManaged(hasSub);
+    refreshAccessibleText();
   }
 
   public State getState() {
@@ -155,6 +167,8 @@ public final class SelectableTile extends Button {
   public void setState(State state) {
     State prev = this.currentState;
     this.currentState = state == null ? State.NORMAL : state;
+    if (prev == currentState) return;
+    refreshAccessibleText();
     pseudoClassStateChanged(SELECTED, currentState == State.SELECTED);
     pseudoClassStateChanged(CORRECT, currentState == State.CORRECT);
     pseudoClassStateChanged(WRONG, currentState == State.WRONG);
@@ -171,6 +185,25 @@ public final class SelectableTile extends Button {
       statusSlot.getChildren().add(Icons.of(Icons.CLOSE));
       if (prev != State.WRONG && getScene() != null) FxAnimations.shake(this);
     }
+  }
+
+  private void refreshAccessibleText() {
+    String name = Objects.toString(titleLabel.getText(), "");
+    if (subLabel.isManaged()) name += ". " + subLabel.getText();
+    String stateKey =
+        switch (currentState) {
+          case SELECTED -> "tile.selected";
+          case CORRECT -> "tile.correct";
+          case WRONG -> "tile.wrong";
+          default -> null;
+        };
+    if (stateKey != null) name += ". " + DeskI18n.get(stateKey);
+    // Keep an explicit accessible name supplied by the app; only replace our own default.
+    if (!accessibleTextProperty().isBound() && (getAccessibleText() == null
+        || Objects.equals(getAccessibleText(), defaultAccessibleText))) {
+      setAccessibleText(name);
+    }
+    defaultAccessibleText = name;
   }
 
   /** Locks interaction without washing out correct/wrong highlight colors. */

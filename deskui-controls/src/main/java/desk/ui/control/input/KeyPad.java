@@ -1,8 +1,10 @@
 package desk.ui.control.input;
 
 import desk.ui.core.Ui;
+import desk.ui.i18n.DeskI18n;
 import desk.ui.icon.Icons;
 import javafx.scene.control.Button;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Priority;
@@ -37,14 +39,12 @@ public final class KeyPad extends GridPane {
       }
     }
 
-    var backBtn = createKey("", () -> onBackspace.run());
-    backBtn.setGraphic(Icons.of(Icons.BACKSPACE));
+    var backBtn = createIconKey(Icons.BACKSPACE, "input.keypad.backspace", () -> onBackspace.run());
     backBtn.getStyleClass().add("subtle-button");
 
     var zeroBtn = createKey("0", () -> onDigit.accept("0"));
 
-    var okBtn = createKey("", () -> onSubmit.run());
-    okBtn.setGraphic(Icons.of(Icons.CHECK));
+    var okBtn = createIconKey(Icons.CHECK, "input.keypad.submit", () -> onSubmit.run());
     okBtn.getStyleClass().add("primary");
 
     add(backBtn, 0, 3);
@@ -54,10 +54,17 @@ public final class KeyPad extends GridPane {
 
   /** Wires this keypad directly to an {@link AnswerInputField} and a submit handler. */
   public static KeyPad forAnswerField(AnswerInputField field, Runnable submitAction) {
+    var input = field.getTextField();
     return new KeyPad()
-        .setOnDigit(field::appendInput)
-        .setOnBackspace(field::backspace)
-        .setOnSubmit(submitAction);
+        .setOnDigit(digit -> {
+          if (!field.isLocked()) input.replaceSelection(digit);
+        })
+        .setOnBackspace(() -> {
+          if (!field.isLocked()) input.deletePreviousChar();
+        })
+        .setOnSubmit(() -> {
+          if (!field.isLocked() && submitAction != null) submitAction.run();
+        });
   }
 
   private static Button createKey(String label, Runnable action) {
@@ -66,6 +73,17 @@ public final class KeyPad extends GridPane {
     btn.setMaxWidth(Double.MAX_VALUE);
     btn.setFocusTraversable(false);
     return btn;
+  }
+
+  private static Button createIconKey(String iconPath, String labelKey, Runnable action) {
+    var button = createKey("", action);
+    button.setGraphic(Icons.of(iconPath));
+    var label = DeskI18n.binding(labelKey);
+    button.accessibleTextProperty().bind(label);
+    var tooltip = new Tooltip();
+    tooltip.textProperty().bind(label);
+    button.setTooltip(tooltip);
+    return button;
   }
 
   public KeyPad setOnDigit(Consumer<String> listener) {

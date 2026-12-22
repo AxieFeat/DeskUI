@@ -84,6 +84,21 @@ DeskTheme custom = CustomDeskTheme.builder("ocean", "Ocean Breeze")
 DeskThemeManager.setTheme(custom);
 ```
 
+### 5. A quieter practice round
+
+Keep the score for the results screen. A compact indicator shows the question number and a single
+track: every submitted answer moves it forward, regardless of correctness.
+
+```java
+var progress = SegmentedProgressBar.compact(8);
+progress.update(2, List.of(StepState.CORRECT, StepState.WRONG));
+// Question 3 of 8; the track is 2/8 full.
+```
+
+`StepState` is `SegmentedProgressBar.StepState`. The usual `new SegmentedProgressBar(8)` still
+shows individual results and counters. Keyboard users can Tab through answer tiles; a ring
+marks the focused choice without changing the layout. [Compare light and dark screenshots](docs/practice-controls/README.md).
+
 ---
 
 ## Requirements

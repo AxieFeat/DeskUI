@@ -197,13 +197,14 @@ DeskThemeManager.setTheme(myTheme);
 ### 5.4. Ввод данных, формы и даты (`desk.ui.control.input.*`, `desk.ui.control.date.*`)
 * `FormField<C>` + `Validators` (`required`, `maxLength`, `email`, `integerRange`, `compose`)
 * `PasswordInputField(prompt)`, `NumberSpinnerField(initial, min, max, step)`, `ToggleSwitch(text, selected)`, `SliderField(title, min, max, initial, formatter)`, `TagInputField(tags...)`, `RatingControl(maxStars, initial, readOnly)`
-* `AnswerInputField(prompt, maxDigits)` + `KeyPad.forAnswerField(field, submitAction)`
+* `AnswerInputField(prompt, maxDigits)` + `KeyPad.forAnswerField(field, submitAction)`: цифра вводится на месте курсора, выделение заменяется. Стирание и подтверждение имеют доступные подписи и подсказки EN/RU. Вызови `field.setLocked(true)` после отправки: экранная клавиатура не изменит и не отправит ответ повторно.
 * `SearchBar.create(queryField, id, clearId, onSubmit, onCleared)` + `SearchBar.toolbar(searchBox, actions...)`
 * `DateRangePicker(initialRange, onChanged)`
 
 ### 5.5. Отображение, обратная связь и оверлеи (`desk.ui.control.display.*`, `feedback.*`, `overlay.*`)
 * `StatusChip`, `Avatar`, `Badge`, `KeyValueList`, `EmptyState`, `AccordionPane`, `TimelineView`
 * `Callout`, `FeedbackBanner`, `SegmentedProgressBar`, `StepIndicator`, `ProgressRing`, `Skeletons`, `CursorHint`
+* `SegmentedProgressBar.compact(totalSteps)` и `compact(totalSteps, LabelMode.STEPS)` показывают одну строку без счётчиков. Пример: `var p = SegmentedProgressBar.compact(8); p.update(2, List.of(StepState.CORRECT, StepState.WRONG));` — вопрос 3 из 8, заполнено 2/8. Перечисления `StepState` и `LabelMode` вложены в `SegmentedProgressBar`. Оставь подробный `new SegmentedProgressBar(totalSteps)` для экранов, где история ответов нужна сразу.
 * `ModalDialog.confirm(...)`, `ModalDialog.form(...)`, `Drawer`, `Popover`, `CommandPalette`
 
 ### 5.6. Таблицы и графики (`desk.ui.data.*`, `desk.ui.chart.*`)

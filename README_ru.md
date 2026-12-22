@@ -84,6 +84,21 @@ DeskTheme custom = CustomDeskTheme.builder("ocean", "Ocean Breeze")
 DeskThemeManager.setTheme(custom);
 ```
 
+### 5. Раунд без счётчика ошибок
+
+Оставь разбор ошибок для экрана результатов. Компактный индикатор показывает номер вопроса
+и одну полоску: она продвигается после каждого ответа, правильного или нет.
+
+```java
+var progress = SegmentedProgressBar.compact(8);
+progress.update(2, List.of(StepState.CORRECT, StepState.WRONG));
+// «Вопрос 3 из 8»; заполнено 2/8 полоски.
+```
+
+`StepState` — это `SegmentedProgressBar.StepState`. Обычный `new SegmentedProgressBar(8)` по-прежнему
+показывает отдельные сегменты и счётчики. Клавиша Tab перемещает фокус между плитками:
+рамка отмечает текущий ответ и не сдвигает соседние элементы. [Светлая и тёмная темы: до и после](docs/practice-controls/README.md).
+
 ---
 
 ## Требования

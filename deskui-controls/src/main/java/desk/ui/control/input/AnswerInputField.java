@@ -25,6 +25,7 @@ import java.util.regex.Pattern;
 public final class AnswerInputField extends HBox {
   private static final PseudoClass FOCUS_WITHIN = PseudoClass.getPseudoClass("focus-within");
   private static final PseudoClass CORRECT = PseudoClass.getPseudoClass("correct");
+  private static final PseudoClass LOCKED = PseudoClass.getPseudoClass("locked");
   private static final PseudoClass WRONG = PseudoClass.getPseudoClass("wrong");
 
   private final TextField input =
@@ -34,7 +35,6 @@ public final class AnswerInputField extends HBox {
           return new CenteredPromptTextFieldSkin(this);
         }
       };
-  private final int maxLength;
   private Runnable onSubmit = () -> {};
 
   public AnswerInputField(String prompt, int maxDigits) {
@@ -43,15 +43,18 @@ public final class AnswerInputField extends HBox {
 
   public AnswerInputField(String prompt, int maxLength, Pattern allowedPattern) {
     super(8);
-    this.maxLength = Math.max(1, maxLength);
+    int limit = Math.max(1, maxLength);
     getStyleClass().add("answer-field");
     setAlignment(Pos.CENTER_LEFT);
     input.setPromptText(prompt);
-    if (allowedPattern != null) {
-      input.setTextFormatter(
-          new TextFormatter<>(
-              c -> allowedPattern.matcher(c.getControlNewText()).matches() ? c : null));
-    }
+    input.setTextFormatter(
+        new TextFormatter<>(
+            change -> {
+              String next = change.getControlNewText();
+              boolean valid = next.length() <= limit
+                  && (allowedPattern == null || allowedPattern.matcher(next).matches());
+              return valid ? change : null;
+            }));
     input.setOnAction(e -> {
       if (!isLocked() && onSubmit != null) onSubmit.run();
     });
@@ -60,7 +63,7 @@ public final class AnswerInputField extends HBox {
 
     input
         .focusedProperty()
-        .addListener((o, a, focused) -> pseudoClassStateChanged(FOCUS_WITHIN, focused));
+        .addListener((o, a, focused) -> pseudoClassStateChanged(FOCUS_WITHIN, focused && !isLocked()));
   }
 
   public AnswerInputField setOnSubmit(Runnable onSubmit) {
@@ -80,22 +83,15 @@ public final class AnswerInputField extends HBox {
     input.setText(text == null ? "" : text);
   }
 
+  /** Appends input at the end, irrespective of selection. */
   public void appendInput(String text) {
-    if (isLocked() || text == null || text.isEmpty()) return;
-    String candidate = input.getText() + text;
-    if (candidate.length() <= maxLength) {
-      input.setText(candidate);
-      input.positionCaret(input.getText().length());
-    }
+    if (!isLocked() && text != null && !text.isEmpty()) input.appendText(text);
   }
 
+  /** Removes the final character, irrespective of selection. */
   public void backspace() {
-    if (isLocked()) return;
-    String current = input.getText();
-    if (!current.isEmpty()) {
-      input.setText(current.substring(0, current.length() - 1));
-      input.positionCaret(input.getText().length());
-    }
+    int length = input.getLength();
+    if (!isLocked() && length > 0) input.deleteText(length - 1, length);
   }
 
   public void clear() {
@@ -116,7 +112,9 @@ public final class AnswerInputField extends HBox {
 
   public void setLocked(boolean locked) {
     input.setEditable(!locked);
-    if (locked) pseudoClassStateChanged(FOCUS_WITHIN, false);
+    input.setFocusTraversable(!locked);
+    pseudoClassStateChanged(LOCKED, locked);
+    pseudoClassStateChanged(FOCUS_WITHIN, !locked && input.isFocused());
   }
 
   public boolean isLocked() {

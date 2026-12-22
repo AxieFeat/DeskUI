@@ -162,6 +162,14 @@ public final class DeskI18n {
     ru.put("progress.correct", "Верно: {0}");
     ru.put("progress.wrong", "Ошибки: {0}");
 
+    ru.put("progress.answered_of", "Отвечено: {0} из {1}");
+    ru.put("progress.completed_of", "Пройдено: {0} из {1}");
+    ru.put("tile.selected", "Выбрано");
+    ru.put("tile.correct", "Верно");
+    ru.put("tile.wrong", "Неверно");
+    ru.put("input.keypad.backspace", "Стереть");
+    ru.put("input.keypad.submit", "Подтвердить ввод");
+
     ru.put("input.password.show", "Показать пароль");
     ru.put("input.password.hide", "Скрыть пароль");
     ru.put("input.tags.placeholder", "Введите тег и нажмите Enter");
@@ -224,6 +232,14 @@ public final class DeskI18n {
     en.put("progress.question_of", "Question {0} of {1}");
     en.put("progress.correct", "Correct: {0}");
     en.put("progress.wrong", "Mistakes: {0}");
+
+    en.put("progress.answered_of", "Answered: {0} of {1}");
+    en.put("progress.completed_of", "Completed: {0} of {1}");
+    en.put("tile.selected", "Selected");
+    en.put("tile.correct", "Correct");
+    en.put("tile.wrong", "Incorrect");
+    en.put("input.keypad.backspace", "Backspace");
+    en.put("input.keypad.submit", "Submit entry");
 
     en.put("input.password.show", "Show password");
     en.put("input.password.hide", "Hide password");

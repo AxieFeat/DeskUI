@@ -100,7 +100,7 @@ public final class MultiplicationTrainerPage {
 
     var streakChip = new StatusChip(tr("Серия: 0", "Streak: 0"), StatusChip.Tone.WARNING, Icons.FLAME);
     var stars = new RatingControl(3, 1, true);
-    var progressBar = new SegmentedProgressBar(ROUND_LENGTH);
+    var progressBar = SegmentedProgressBar.compact(ROUND_LENGTH);
 
     // Prompt Card
     var questionTag = new StatusChip(tr("Найди произведение", "Solve the product"), StatusChip.Tone.INFO, Icons.ROCKET);

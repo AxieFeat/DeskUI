@@ -973,7 +973,10 @@
   -fx-background-insets: 0, 1;
   -fx-background-radius: 10, 9;
   -fx-border-color: transparent;
-  -fx-border-width: 0;
+  /* Outside the layout bounds: keyboard focus does not resize the answer or cover its state. */
+  -fx-border-width: 2;
+  -fx-border-insets: -4;
+  -fx-border-radius: 14;
   -fx-padding: 14 16;
   -fx-min-height: 54;
   -fx-alignment: center-left;
@@ -1014,6 +1017,8 @@
 }
 .button.selectable-tile:locked { -fx-cursor: default; }
 .button.selectable-tile:focused { -fx-border-color: transparent; -fx-effect: null; }
+.button.selectable-tile:focus-visible { -fx-border-color: -desk-accent-ink; }
+.button.selectable-tile:locked:focus-visible { -fx-border-color: transparent; }
 
 .selectable-tile-title {
   -fx-font-size: 14px;
@@ -1130,6 +1135,18 @@
 }
 .quiz-progress-step:correct { -fx-background-color: -desk-success; }
 .quiz-progress-step:wrong   { -fx-background-color: -desk-danger; }
+
+/* A single quiet line: progress reflects participation, not correctness. */
+.quiz-progress:compact {
+  -fx-padding: 2 0;
+  -fx-background-color: transparent;
+  -fx-border-width: 0;
+}
+.progress-bar.quiz-completion-track {
+  -fx-min-height: 8;
+  -fx-pref-height: 8;
+  -fx-max-height: 8;
+}
 
 /* StepIndicator (Wizard stepper) */
 .step-circle {
