@@ -89,3 +89,4 @@ DeskThemeManager.setTheme(custom);
 ## Requirements
 - **JDK 21** or higher
 - Any JVM language (Java, Kotlin, Scala)
+
